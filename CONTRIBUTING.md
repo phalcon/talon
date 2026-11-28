@@ -26,7 +26,7 @@ runtime (both have defaults in `.env`):
 For the **v6** variant, also pull in the PHP implementation after installing:
 
 ```bash
-docker compose run --rm app composer require --dev "phalcon/phalcon:^6@dev"
+docker compose run --rm app composer require --dev "phalcon/phalcon:^6.0"
 ```
 
 When you change `PHP_VERSION` or `PHALCON_VARIANT`, rebuild and re-install - there are no

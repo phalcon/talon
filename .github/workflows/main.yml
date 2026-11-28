@@ -106,7 +106,7 @@ jobs:
         run: |
           composer install --prefer-dist --no-interaction --no-progress
           if [ "${{ matrix.variant }}" = "v6" ]; then
-            composer require --dev --no-interaction --no-progress "phalcon/phalcon:^6@dev"
+            composer require --dev --no-interaction --no-progress "phalcon/phalcon:^6.0"
           fi
 
       - name: Setup locales

@@ -70,7 +70,7 @@ USER ${USER}
 
 # No app code or vendor is baked in: the compose bind mount provides /srv at runtime,
 # and `composer install` is run there (writing vendor to the host). For the v6 variant,
-# also run `composer require --dev "phalcon/phalcon:^6@dev"`.
+# also run `composer require --dev "phalcon/phalcon:^6.0"`.
 
 # Keepalive so `docker compose up -d` holds the container open for `exec`;
 # `docker compose run --rm app <cmd>` still overrides this for one-off commands.
