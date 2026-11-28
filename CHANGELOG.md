@@ -2,7 +2,21 @@
 
 All notable changes are documented here. The format is based on [Keep a Changelog][keep_a_changelog] and this project adheres to [Semantic Versioning][semantic_versioning].
 
-## [1.0.4](https://github.com/phalcon/talon/releases/tag/v1.0.3) (2026-09-08)
+## [1.0.5](https://github.com/phalcon/talon/releases/tag/v1.0.5) (2026-11-28)
+
+### Changed
+
+- The development requirement for `phalcon/phalcon` is now `^6.0` (the stable v6.0.0 release), and the minimum stability is now `stable`
+
+### Added
+
+### Fixed
+
+### Removed
+
+- The `composer require` step for the v6 variant in the CI, the contributing guide and the Dockerfile. `composer install` installs `phalcon/phalcon` for both variants
+
+## [1.0.4](https://github.com/phalcon/talon/releases/tag/v1.0.4) (2026-09-08)
 
 ### Changed
 
