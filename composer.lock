@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "687ba6ed3a35c0fca129d6204a37b352",
+    "content-hash": "cea4071210692284b7947fac00401d4b",
     "packages": [
         {
             "name": "masterminds/html5",
@@ -6138,7 +6138,7 @@
         }
     ],
     "aliases": [],
-    "minimum-stability": "dev",
+    "minimum-stability": "stable",
     "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,

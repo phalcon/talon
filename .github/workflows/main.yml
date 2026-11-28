@@ -103,11 +103,7 @@ jobs:
           coverage: pcov
 
       - name: Install dependencies
-        run: |
-          composer install --prefer-dist --no-interaction --no-progress
-          if [ "${{ matrix.variant }}" = "v6" ]; then
-            composer require --dev --no-interaction --no-progress "phalcon/phalcon:^6.0"
-          fi
+        run: composer install --prefer-dist --no-interaction --no-progress
 
       - name: Setup locales
         run: ./resources/linux-setup-locales.sh

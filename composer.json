@@ -47,7 +47,7 @@
             "dealerdirect/phpcodesniffer-composer-installer": true
         }
     },
-    "minimum-stability": "dev",
+    "minimum-stability": "stable",
     "prefer-stable": true,
     "scripts": {
         "analyze": "phpstan analyse -c resources/phpstan.neon",

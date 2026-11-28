@@ -23,12 +23,6 @@ runtime (both have defaults in `.env`):
 - `PHP_VERSION` - `8.1`-`8.5`.
 - `PHALCON_VARIANT` - `v5` (the Phalcon C extension) or `v6` (the `phalcon/phalcon` package).
 
-For the **v6** variant, also pull in the PHP implementation after installing:
-
-```bash
-docker compose run --rm app composer require --dev "phalcon/phalcon:^6.0"
-```
-
 When you change `PHP_VERSION` or `PHALCON_VARIANT`, rebuild and re-install - there are no
 named volumes to reset, dependencies live in your checkout:
 
