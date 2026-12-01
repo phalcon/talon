@@ -2121,16 +2121,16 @@
         },
         {
             "name": "nikic/php-parser",
-            "version": "v5.9.0",
+            "version": "v5.10.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nikic/PHP-Parser.git",
-                "reference": "9e33da9553fe7786f0962b35f4e4ecf01be89def"
+                "reference": "95d3450d7b8421795182fb4e310aa3c949423fa7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nikic/PHP-Parser/zipball/9e33da9553fe7786f0962b35f4e4ecf01be89def",
-                "reference": "9e33da9553fe7786f0962b35f4e4ecf01be89def",
+                "url": "https://api.github.com/repos/nikic/PHP-Parser/zipball/95d3450d7b8421795182fb4e310aa3c949423fa7",
+                "reference": "95d3450d7b8421795182fb4e310aa3c949423fa7",
                 "shasum": ""
             },
             "require": {
@@ -2172,10 +2172,10 @@
             ],
             "support": {
                 "issues": "https://github.com/nikic/PHP-Parser/issues",
-                "source": "https://github.com/nikic/PHP-Parser/tree/v5.9.0"
+                "source": "https://github.com/nikic/PHP-Parser/tree/v5.10.0"
             },
-            "time": "2026-09-13T18:51:52+00:00",
-            "published-time": "2026-09-13T18:53:16+00:00"
+            "time": "2026-11-28T17:47:43+00:00",
+            "published-time": "2026-11-28T17:48:41+00:00"
         },
         {
             "name": "pds/composer-script-names",
@@ -2394,16 +2394,16 @@
         },
         {
             "name": "phalcon/phql",
-            "version": "v1.0.0",
+            "version": "v1.0.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phalcon/phql.git",
-                "reference": "64819b083f96538496e046a1dae43085c4064fde"
+                "reference": "1a715724354c2f31e79dbd2e023db81ba40fde6a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phalcon/phql/zipball/64819b083f96538496e046a1dae43085c4064fde",
-                "reference": "64819b083f96538496e046a1dae43085c4064fde",
+                "url": "https://api.github.com/repos/phalcon/phql/zipball/1a715724354c2f31e79dbd2e023db81ba40fde6a",
+                "reference": "1a715724354c2f31e79dbd2e023db81ba40fde6a",
                 "shasum": ""
             },
             "require": {
@@ -2463,8 +2463,8 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2026-11-20T01:07:51+00:00",
-            "published-time": "2026-11-20T01:08:50+00:00"
+            "time": "2026-11-29T03:05:43+00:00",
+            "published-time": "2026-11-29T03:06:31+00:00"
         },
         {
             "name": "phalcon/traits",
@@ -2551,16 +2551,16 @@
         },
         {
             "name": "phalcon/volt",
-            "version": "v1.0.0",
+            "version": "v1.0.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phalcon/volt.git",
-                "reference": "52b752a05fdab9f4d0908eb24496a78684f8ddfd"
+                "reference": "bc51a71da34edb7f8c7b8d6f196d2be56b8f148c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phalcon/volt/zipball/52b752a05fdab9f4d0908eb24496a78684f8ddfd",
-                "reference": "52b752a05fdab9f4d0908eb24496a78684f8ddfd",
+                "url": "https://api.github.com/repos/phalcon/volt/zipball/bc51a71da34edb7f8c7b8d6f196d2be56b8f148c",
+                "reference": "bc51a71da34edb7f8c7b8d6f196d2be56b8f148c",
                 "shasum": ""
             },
             "require": {
@@ -2629,8 +2629,8 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2026-11-20T00:31:19+00:00",
-            "published-time": "2026-11-20T00:32:31+00:00"
+            "time": "2026-11-29T03:27:06+00:00",
+            "published-time": "2026-11-29T03:27:36+00:00"
         },
         {
             "name": "phar-io/manifest",
