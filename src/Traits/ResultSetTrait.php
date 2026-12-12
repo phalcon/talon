@@ -18,7 +18,6 @@ use Phalcon\Mvc\ModelInterface;
 use Phalcon\Talon\Exceptions\InvalidResultsetClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use ReflectionProperty;
-use stdClass;
 
 use function array_key_first;
 use function array_key_last;
@@ -49,8 +48,9 @@ trait ResultSetTrait
         (new ReflectionProperty(Resultset::class, 'count'))->setValue($mock, count($dataSet));
         (new ReflectionProperty(Resultset::class, 'rows'))->setValue($mock, $dataSet);
 
-        $cursor      = new stdClass();
-        $cursor->pos = 0;
+        $cursor = new class () {
+            public int $pos = 0;
+        };
 
         $mock->method('getFirst')->willReturnCallback(
             static fn () => $dataSet === [] ? null : $dataSet[array_key_first($dataSet)]
