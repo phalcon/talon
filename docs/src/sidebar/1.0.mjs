@@ -7,6 +7,51 @@ export default [
       {
         "label": "Introduction",
         "link": "/1.0/introduction"
+      },
+      {
+        "label": "Installation",
+        "link": "/1.0/installation"
+      },
+      {
+        "label": "Bootstrapping",
+        "link": "/1.0/bootstrapping"
+      },
+      {
+        "label": "The Command-Line Runner",
+        "link": "/1.0/command-line-runner"
+      }
+    ]
+  },
+  {
+    "label": "Writing Tests",
+    "items": [
+      {
+        "label": "Unit Tests",
+        "link": "/1.0/unit-tests"
+      },
+      {
+        "label": "Database Tests",
+        "link": "/1.0/database-tests"
+      },
+      {
+        "label": "Schema Fixtures",
+        "link": "/1.0/schema-fixtures"
+      },
+      {
+        "label": "Service Tests",
+        "link": "/1.0/service-tests"
+      },
+      {
+        "label": "Functional Tests",
+        "link": "/1.0/functional-tests"
+      },
+      {
+        "label": "Browser Tests",
+        "link": "/1.0/browser-tests"
+      },
+      {
+        "label": "Mocking a Resultset",
+        "link": "/1.0/mocking-a-resultset"
       }
     ]
   },

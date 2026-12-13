@@ -1,0 +1,44 @@
+---
+title: "Browser Tests"
+description: "AbstractBrowserTestCase: drive your application in-process across several requests, with cookies and the session kept."
+---
+
+For multi-request flows - login, forms, redirects - `AbstractBrowserTestCase` composes `BrowserTrait` (actions) and `BrowserAssertionsTrait` (page assertions). It drives your application **in-process**, with no web server, through a [symfony/browser-kit][browser-kit] bridge, so cookies and the session persist across requests within a test. You supply the app through `appFactory()`, exactly as for [functional tests](/1.0/functional-tests).
+
+```php
+<?php
+
+use Phalcon\Talon\PHPUnit\AbstractBrowserTestCase;
+
+final class LoginTest extends AbstractBrowserTestCase
+{
+    protected function appFactory(): callable
+    {
+        return fn () => require __DIR__ . '/../app/bootstrap.php';
+    }
+
+    public function testLogin(): void
+    {
+        $this->visitPage('/session/login');
+        $this->fillField('email', 'sarah.connor@skynet.dev');
+        $this->fillField('password', 'password1');
+        $this->pressButton('Log In');            // submits the form; the CSRF token is carried automatically
+
+        $this->assertPageContainsText('Search users');   // redirect followed, session kept
+    }
+}
+```
+
+| Method | Purpose |
+|--------|---------|
+| `visitPage($url)` | GET a URL |
+| `fillField($name, $value)` | set a form input value |
+| `selectOption($name, $value)` | select a dropdown/radio option |
+| `clickLink($text, $context = null)` | follow an anchor by text, optionally within an XPath context node |
+| `pressButton($labelOrSelector)` | submit a form via its button, by label or XPath |
+| `getCookie($name)` / `setCookie($name, $value)` | read/write the browser cookie jar |
+| `assertPageContainsText($text)` / `assertPageMissingText($text)` | page-text assertions |
+
+Redirects are followed automatically and the session persists across requests, so a login in one request authenticates the next. A missing link, button, or form raises `Exceptions\ElementNotFound`. Browser tests require `symfony/browser-kit` and `symfony/dom-crawler`, which Talon installs.
+
+[browser-kit]: https://symfony.com/doc/current/components/browser_kit.html
