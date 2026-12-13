@@ -18,9 +18,11 @@ use Phalcon\Talon\Database\Dialect;
 use Phalcon\Talon\Database\Schema\SchemaCollector;
 use Phalcon\Talon\Database\Schema\SchemaGenerator;
 use Phalcon\Talon\Database\Schema\SchemaWriter;
+use Phalcon\Talon\Exceptions\InvalidConfiguration;
 use Phalcon\Talon\Exceptions\UnknownDriver;
 
 use function fwrite;
+use function is_dir;
 use function is_string;
 
 use const PHP_EOL;
@@ -46,16 +48,21 @@ final class SchemaCommand
     public function execute(array $arguments = []): int
     {
         $dialects = $this->dialects($arguments);
+        $source   = $this->settings->rootPath($this->required('schema_source'));
+        $output   = $this->settings->rootPath($this->required('schema_output'));
+
+        if (!is_dir($source)) {
+            throw new InvalidConfiguration('schema_source is not a directory: ' . $source);
+        }
 
         $collector = new SchemaCollector(
-            $this->settings->rootPath($this->setting('schema_source')),
+            $source,
             $this->setting('schema_namespace'),
             $this->setting('schema_pre'),
             $this->setting('schema_post'),
         );
 
         $writer = new SchemaWriter($collector, new SchemaGenerator($collector));
-        $output = $this->settings->rootPath($this->setting('schema_output'));
 
         foreach ($dialects as $dialect) {
             fwrite($this->stdout, 'Wrote ' . $writer->write($dialect, $output) . PHP_EOL);
@@ -81,6 +88,18 @@ final class SchemaCommand
         }
 
         return $dialects;
+    }
+
+    private function required(string $key): string
+    {
+        $value = $this->setting($key);
+        if ($value === '') {
+            throw new InvalidConfiguration(
+                $key . ' is not set (talon schema reads the schema_* settings only from the environment)'
+            );
+        }
+
+        return $value;
     }
 
     private function setting(string $key): string

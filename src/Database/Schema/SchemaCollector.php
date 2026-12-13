@@ -19,8 +19,10 @@ use ReflectionClass;
 use function basename;
 use function class_exists;
 use function glob;
+use function interface_exists;
 use function rtrim;
 use function sort;
+use function trait_exists;
 
 /**
  * Discovers schema definitions in a directory. Pre/post schema classes are
@@ -52,6 +54,10 @@ final class SchemaCollector
 
             if ($class === $this->pre || $class === $this->post) {
                 continue;
+            }
+
+            if (!class_exists($class) && !interface_exists($class) && !trait_exists($class)) {
+                throw new SchemaClassNotFound($class);
             }
 
             $definition = $this->instantiate($class);

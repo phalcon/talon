@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Phalcon\Talon\Tests\Unit\Cli;
 
 use Phalcon\Talon\Cli\Command\SchemaCommand;
+use Phalcon\Talon\Exceptions\InvalidConfiguration;
 use Phalcon\Talon\Exceptions\UnknownDriver;
 use Phalcon\Talon\Settings;
 use Phalcon\Talon\Traits\FileSystemTrait;
@@ -23,6 +24,7 @@ use function dirname;
 use function file_get_contents;
 use function fopen;
 use function glob;
+use function mkdir;
 use function rewind;
 use function rmdir;
 use function stream_get_contents;
@@ -49,6 +51,33 @@ final class SchemaCommandTest extends TestCase
         // the tree itself, so nothing survives to make rmdir() warn.
         $this->safeDeleteDirectory($this->output);
         parent::tearDown();
+    }
+
+    public function testMissingOutputSettingThrows(): void
+    {
+        $this->assertRejected(
+            ['schema_source' => 'schemas', 'schema_output' => ''],
+            'schema_output',
+            $this->output . '/mysql'
+        );
+    }
+
+    public function testMissingSourceSettingThrows(): void
+    {
+        $this->assertRejected(
+            ['schema_source' => '', 'schema_output' => 'out'],
+            'schema_source',
+            $this->output . '/out'
+        );
+    }
+
+    public function testSourceThatIsNotADirectoryThrows(): void
+    {
+        $this->assertRejected(
+            ['schema_source' => 'missing', 'schema_output' => 'out'],
+            $this->output . '/missing',
+            $this->output . '/out'
+        );
     }
 
     public function testUnknownDriverArgumentThrows(): void
@@ -99,6 +128,33 @@ final class SchemaCommandTest extends TestCase
 
         $this->assertFileExists($this->output . '/sqlite/manifest.json');
         $this->assertDirectoryDoesNotExist($this->output . '/mysql');
+    }
+
+    /**
+     * The project root is the output folder, with an empty "schemas" folder,
+     * so only the setting under test is wrong.
+     *
+     * @param array<string, string> $settings
+     */
+    private function assertRejected(array $settings, string $reported, string $notWritten): void
+    {
+        mkdir($this->output . '/schemas', 0777, true);
+
+        $stdout = fopen('php://memory', 'rb+');
+        $this->assertIsResource($stdout);
+
+        $command = new SchemaCommand(Settings::fromArray(['root' => $this->output] + $settings), $stdout);
+
+        try {
+            $command->execute();
+        } catch (InvalidConfiguration $exception) {
+            $this->assertStringContainsString($reported, $exception->getMessage());
+            $this->assertDirectoryDoesNotExist($notWritten);
+
+            return;
+        }
+
+        $this->fail('The command accepted an invalid schema setting');
     }
 
     /**

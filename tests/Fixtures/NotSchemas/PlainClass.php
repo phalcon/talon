@@ -19,6 +19,8 @@ namespace Phalcon\Talon\Tests\Fixtures\NotSchemas;
  */
 final class PlainClass
 {
+    use HelperTrait;
+
     public function getTable(): string
     {
         return 'not_a_schema';
