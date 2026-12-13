@@ -18,9 +18,11 @@ use Phalcon\Talon\Database\Schema\SchemaCollector;
 use Phalcon\Talon\Database\Schema\SchemaGenerator;
 use Phalcon\Talon\Database\Schema\SchemaManifest;
 use Phalcon\Talon\Database\Schema\SchemaWriter;
+use Phalcon\Talon\Exceptions\SchemaClassNotFound;
 use Phalcon\Talon\Exceptions\SchemaTableDuplicate;
 use Phalcon\Talon\Traits\FileSystemTrait;
 use PHPUnit\Framework\TestCase;
+use Throwable;
 
 use function array_map;
 use function basename;
@@ -82,6 +84,17 @@ final class SchemaWriterTest extends TestCase
         $writer->write(Dialect::Sqlite, $this->root);
     }
 
+    public function testDuplicateTableWritesNothing(): void
+    {
+        $this->assertWritesNothing(
+            new SchemaCollector(
+                dirname(__DIR__, 3) . '/Fixtures/Duplicate',
+                'Phalcon\\Talon\\Tests\\Fixtures\\Duplicate'
+            ),
+            SchemaTableDuplicate::class
+        );
+    }
+
     public function testEmptyPreAndPostAreStillWritten(): void
     {
         $directory = $this->writer()->write(Dialect::Sqlite, $this->root);
@@ -100,6 +113,19 @@ final class SchemaWriterTest extends TestCase
         $this->assertSame(['albums', 'widgets', 'zones'], $manifest->getTables());
         $this->assertSame(['widgets'], $manifest->getDependencies('zones'));
         $this->assertSame([], $manifest->getDependencies('widgets'));
+    }
+
+    public function testMissingPostClassWritesNothing(): void
+    {
+        $this->assertWritesNothing(
+            new SchemaCollector(
+                dirname(__DIR__, 3) . '/Fixtures/Schema',
+                self::FIXTURE_NAMESPACE,
+                self::FIXTURE_NAMESPACE . '\\PreSchema',
+                self::FIXTURE_NAMESPACE . '\\NoSuchSchema'
+            ),
+            SchemaClassNotFound::class
+        );
     }
 
     public function testTableFileCarriesItsOwnDrop(): void
@@ -134,6 +160,33 @@ final class SchemaWriterTest extends TestCase
             ],
             $names
         );
+    }
+
+    public function testWrongNamespaceWritesNothing(): void
+    {
+        $this->assertWritesNothing(
+            new SchemaCollector(dirname(__DIR__, 3) . '/Fixtures/Schema', 'Wrong\\Name'),
+            SchemaClassNotFound::class
+        );
+    }
+
+    /**
+     * @param class-string<Throwable> $exception
+     */
+    private function assertWritesNothing(SchemaCollector $collector, string $exception): void
+    {
+        $writer = new SchemaWriter($collector, new SchemaGenerator($collector));
+
+        try {
+            $writer->write(Dialect::Sqlite, $this->root);
+        } catch (Throwable $thrown) {
+            $this->assertInstanceOf($exception, $thrown);
+            $this->assertDirectoryDoesNotExist($this->root . '/sqlite');
+
+            return;
+        }
+
+        $this->fail('The writer did not fail');
     }
 
     private function writer(): SchemaWriter
