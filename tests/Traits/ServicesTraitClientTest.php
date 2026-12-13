@@ -22,10 +22,12 @@ use ReflectionMethod;
 use function dirname;
 
 /**
- * Exercises createMemcachedClient() directly, asserting the exact host and
- * port that reach Memcached::addServer() for configured, castable, missing
- * and non-scalar service options. No connection is made: getServerList()
- * reports the registered server without touching the network.
+ * Exercises createMemcachedClient() and createRedisClient() directly. The
+ * Memcached tests assert the exact host and port that reach
+ * Memcached::addServer() for configured, castable, missing and non-scalar
+ * service options. The Redis tests assert the parameters that reach the
+ * predis client. No connection is made: getServerList() and getParameters()
+ * report the configuration without touching the network.
  */
 final class ServicesTraitClientTest extends TestCase
 {
@@ -86,6 +88,36 @@ final class ServicesTraitClientTest extends TestCase
         $this->assertSame(11255, $servers[0]['port']);
     }
 
+    public function testCreateRedisClientKeepsAConfiguredDatabase(): void
+    {
+        $this->useRedisOptions(['host' => '192.0.2.10', 'index' => 1, 'database' => 4]);
+
+        $parameters = $this->createRedisClient()->getConnection()->getParameters();
+
+        $this->assertSame(4, $parameters->database);
+    }
+
+    public function testCreateRedisClientKeepsTheOtherOptions(): void
+    {
+        $this->useRedisOptions(['host' => '192.0.2.10', 'port' => 6390, 'password' => 'secret', 'index' => 2]);
+
+        $parameters = $this->createRedisClient()->getConnection()->getParameters();
+
+        $this->assertSame('192.0.2.10', $parameters->host);
+        $this->assertSame(6390, $parameters->port);
+        $this->assertSame('secret', $parameters->password);
+    }
+
+    public function testCreateRedisClientUsesTheIndexAsTheDatabase(): void
+    {
+        $this->useRedisOptions(['host' => '192.0.2.10', 'port' => 6390, 'index' => 3]);
+
+        $parameters = $this->createRedisClient()->getConnection()->getParameters();
+
+        $this->assertSame(3, $parameters->database);
+        $this->assertFalse(isset($parameters->index));
+    }
+
     public function testSeamMethodVisibility(): void
     {
         // Execute the real seam bodies so this test covers the mutated
@@ -112,6 +144,19 @@ final class ServicesTraitClientTest extends TestCase
             Settings::fromArray([
                 'root'     => dirname(__DIR__, 2),
                 'services' => ['memcached' => $options],
+            ])
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     */
+    private function useRedisOptions(array $options): void
+    {
+        Talon::useSettings(
+            Settings::fromArray([
+                'root'     => dirname(__DIR__, 2),
+                'services' => ['redis' => $options],
             ])
         );
     }

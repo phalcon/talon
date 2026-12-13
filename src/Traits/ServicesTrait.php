@@ -106,7 +106,16 @@ trait ServicesTrait
 
     protected function createRedisClient(): RedisClient
     {
-        return new RedisClient($this->settings()->getServiceOptions('redis'));
+        $options = $this->settings()->getServiceOptions('redis');
+
+        // The settings use the option names of the Phalcon Redis adapter.
+        // Predis selects the database only from "database", not from "index".
+        if (isset($options['index']) && !isset($options['database'])) {
+            $options['database'] = $options['index'];
+        }
+        unset($options['index']);
+
+        return new RedisClient($options);
     }
 
     protected function memcachedAvailable(): bool
