@@ -7,3 +7,15 @@
 .env
 # Core dumps from mutants that crash the PHP process during mutation runs.
 /core.*
+# The documentation site (docs/). pnpm keeps its store at the root of the mount.
+docs/node_modules/
+docs/dist/
+docs/.astro/
+docs/.nimbus/
+docs/.tmp/
+docs/src/components.ts
+docs/src/content.config.ts
+docs/src/versions.generated.mjs
+docs/src/pages/
+docs/src/content/docs-*/changelog.md
+/.pnpm-store/
