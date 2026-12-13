@@ -27,7 +27,8 @@ use const DIRECTORY_SEPARATOR;
  * Renders one dialect into its own directory: pre-schema, a file per table,
  * the manifest, then post-schema. Pre and post are always written even when
  * empty - the loader must be able to tell "deliberately nothing" apart from
- * "the generator never ran".
+ * "the generator never ran". Every file is rendered before the first write,
+ * so a failed run leaves no partial output.
  */
 final class SchemaWriter
 {
@@ -42,12 +43,7 @@ final class SchemaWriter
      */
     public function write(Dialect $dialect, string $directory): string
     {
-        $directory = rtrim($directory, '/') . DIRECTORY_SEPARATOR . $dialect->value;
-        if (!is_dir($directory)) {
-            mkdir($directory, 0777, true);
-        }
-
-        $this->put($directory, SchemaManifest::PRE_SCHEMA, $this->generator->preSchema($dialect));
+        $files = [SchemaManifest::PRE_SCHEMA => $this->generator->preSchema($dialect)];
 
         $present = [];
         $seen    = [];
@@ -66,18 +62,22 @@ final class SchemaWriter
             }
             $seen[$table] = true;
 
-            $present[] = $definition;
-            $this->put($directory, $table . '.sql', $sql);
+            $present[]              = $definition;
+            $files[$table . '.sql'] = $sql;
         }
 
-        $this->put($directory, SchemaManifest::FILE, SchemaManifest::encode($dialect, $present));
-        $this->put($directory, SchemaManifest::POST_SCHEMA, $this->generator->postSchema($dialect));
+        $files[SchemaManifest::FILE]        = SchemaManifest::encode($dialect, $present);
+        $files[SchemaManifest::POST_SCHEMA] = $this->generator->postSchema($dialect);
+
+        $directory = rtrim($directory, '/') . DIRECTORY_SEPARATOR . $dialect->value;
+        if (!is_dir($directory)) {
+            mkdir($directory, 0777, true);
+        }
+
+        foreach ($files as $name => $contents) {
+            file_put_contents($directory . DIRECTORY_SEPARATOR . $name, $contents);
+        }
 
         return $directory;
-    }
-
-    private function put(string $directory, string $name, string $contents): void
-    {
-        file_put_contents($directory . DIRECTORY_SEPARATOR . $name, $contents);
     }
 }

@@ -14,6 +14,8 @@ All notable changes are documented here. The format is based on [Keep a Changelo
 
 ### Fixed
 
+- `talon schema` stops with an error when `schema_source` or `schema_output` is not set, when `schema_source` is not a directory, or when a file in `schema_source` does not declare its class (for example, with a wrong `schema_namespace`). Before, it wrote empty schema files and exited with code 0. A failed run now writes no files: the schema writer renders all the files of a dialect before it writes the first one. Classes that are not schema definitions, interfaces and traits in `schema_source` are still skipped [#59](https://github.com/phalcon/talon/issues/59)
+
 ### Removed
 
 ## [1.0.5](https://github.com/phalcon/talon/releases/tag/v1.0.5) (2026-11-28)

@@ -47,6 +47,16 @@ final class SchemaCollectorTest extends TestCase
         $this->assertSame(['albums', 'widgets', 'zones'], $tables);
     }
 
+    public function testFileWhoseClassDoesNotExistThrows(): void
+    {
+        $collector = new SchemaCollector($this->directory(), 'Wrong\\Name');
+
+        $this->expectException(SchemaClassNotFound::class);
+        $this->expectExceptionMessage("Schema class not found: 'Wrong\\Name\\AlbumSchema'");
+
+        $collector->definitions();
+    }
+
     public function testMissingPreClassThrows(): void
     {
         $collector = new SchemaCollector(
