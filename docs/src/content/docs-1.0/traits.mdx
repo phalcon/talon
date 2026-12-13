@@ -25,8 +25,8 @@ Each kind of test has its own page, with the use of each method: [Unit Tests](/1
 
 Traits split into two kinds:
 
-- **Pure** - `ReflectionTrait`, the file-operation half of `FileSystemTrait`, `FunctionalTrait`, `BrowserTrait` and `RestTrait`. No PHPUnit dependency.
-- **Host-needed** - `DatabaseTrait`, `ServicesTrait`, `ResultSetTrait`, the three `*AssertionsTrait` traits, and the `assertFileContents*` helpers. They call `$this->assert*()` / `$this->createMock()` / `$this->markTestSkipped()`, so they require a PHPUnit-compatible host.
+- **Pure** - `ReflectionTrait`, `getNewFileName()` and `getDirSeparator()` of `FileSystemTrait`, `FunctionalTrait`, `BrowserTrait` and `RestTrait`. No PHPUnit dependency.
+- **Host-needed** - `DatabaseTrait`, `ServicesTrait`, `ResultSetTrait`, the three `*AssertionsTrait` traits, and the `safeDelete*` and `assertFileContents*` helpers of `FileSystemTrait`. They call `$this->assert*()` / `$this->createMock()` / `$this->markTestSkipped()`, so they require a PHPUnit-compatible host.
 
 ## Beyond PHPUnit
 

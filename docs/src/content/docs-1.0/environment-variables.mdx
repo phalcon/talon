@@ -96,7 +96,7 @@ These apply to every driver:
 | `schema_pre`       | empty   | class emitted once, before the tables |
 | `schema_post`      | empty   | class emitted once, after the tables |
 
-See [Schema Fixtures](/1.0/schema-fixtures).
+`talon schema` reads the `schema_*` variables from the environment of its own process, not from a PHPUnit configuration file. See [Schema Fixtures](/1.0/schema-fixtures).
 
 ## REST
 

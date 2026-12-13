@@ -115,7 +115,7 @@ vendor/bin/talon schema         # every dialect
 vendor/bin/talon schema mysql   # one dialect
 ```
 
-The command is driven by five settings, read from the environment or from `Settings::fromArray()`:
+The command is driven by five settings. `vendor/bin/talon schema` reads them only from the environment variables of its own process, not from a PHPUnit configuration file or the PHPUnit bootstrap file:
 
 | Setting            | Description                                                             |
 |--------------------|-------------------------------------------------------------------------|
