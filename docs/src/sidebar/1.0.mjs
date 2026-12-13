@@ -50,6 +50,10 @@ export default [
         "link": "/1.0/browser-tests"
       },
       {
+        "label": "REST Tests",
+        "link": "/1.0/rest-tests"
+      },
+      {
         "label": "Mocking a Resultset",
         "link": "/1.0/mocking-a-resultset"
       }
@@ -58,6 +62,26 @@ export default [
   {
     "label": "Reference",
     "items": [
+      {
+        "label": "Configuration",
+        "link": "/1.0/configuration"
+      },
+      {
+        "label": "Environment Variables",
+        "link": "/1.0/environment-variables"
+      },
+      {
+        "label": "Traits",
+        "link": "/1.0/traits"
+      },
+      {
+        "label": "Engine Classes",
+        "link": "/1.0/engine-classes"
+      },
+      {
+        "label": "Exceptions",
+        "link": "/1.0/exceptions"
+      },
       {
         "label": "Changelog",
         "link": "/1.0/changelog"

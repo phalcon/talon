@@ -26,6 +26,8 @@ Talon::boot(Settings::fromEnv());
 | `Directories` | creates the output directory if missing                   |
 | `Settings`    | registers the `Settings` instance on the `Talon` facade   |
 
+For the settings, see [Configuration](/1.0/configuration) and [Environment Variables](/1.0/environment-variables).
+
 ## Lifecycle hooks
 
 When you need setup hooks (for example, raising the memory limit or creating output directories - the old `loadIni` / `loadFolders` style of setup), use the bootstrap `Runner` directly. It runs your callbacks `before` or `after` each bootstrap `Stage` - `Stage::Environment`, `Stage::Directories`, and `Stage::Settings` - with no subclassing required:
