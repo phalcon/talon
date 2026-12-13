@@ -45,7 +45,7 @@ Runner::for(Settings::fromArray(['root' => __DIR__ . '/..']))
     ->boot();
 ```
 
-For deeper control, subclass `Runner` and override `initEnvironment()`, `initDirectories()`, or `initSettings()`.
+For deeper control, subclass `Runner` and override `initEnvironment()`, `initDirectories()`, or `initSettings()`. Create the subclass with `new MyRunner($settings)`: `Runner::for()` always returns the base `Runner`.
 
 ## The `Talon` facade
 
