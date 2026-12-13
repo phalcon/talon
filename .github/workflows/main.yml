@@ -1,6 +1,10 @@
 name: Phalcon Talon CI
 
-on: [push, pull_request]
+on:
+  push:
+    paths-ignore:
+      - 'docs/**'
+  pull_request:
 
 env:
   DATA_MARIADB_HOST: 127.0.0.1

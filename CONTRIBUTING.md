@@ -1,9 +1,56 @@
 # Contributing to Phalcon Talon
 
-Thanks for helping improve Talon. Development runs entirely in Docker - you need only
-**Docker** and **Docker Compose**, no local PHP, Phalcon, or database setup.
+Phalcon Talon is a volunteer-driven open-source project that encourages contributions 
+from all. Kindly take a moment to go through this document to facilitate a 
+smooth and effective contribution process for everyone.
+
+Adhering to these guidelines demonstrates your consideration for the time and 
+efforts of the developers who oversee and advance this open-source project. 
+In return, they are expected to reciprocate this respect when addressing your 
+issues or evaluating patches and features.
+
+## Contributions
+
+Please submit contributions to Phalcon Talon through GitHub pull requests. Each pull 
+request will undergo review by a core contributor, someone with the authority 
+to merge patches. Feedback may be given, and changes might be requested, or 
+the pull request will be merged. It is essential that all contributions, 
+including those from core contributors, adhere to this format.
+
+## Questions & Support
+
+We utilize GitHub issues to track bugs and feature requests, but due to limited 
+bandwidth, we can't address all of them. Consequently, we only accept bug 
+reports, new feature requests, and pull requests through GitHub. However, our 
+vibrant community and contributors are eager to assist you! Kindly utilize 
+these community resources for obtaining help.
+
+_Prioritize consulting the [Documentation](https://talon.phalcon.io) before any other resource. 
+Additionally, you can employ the search feature in our documents to locate the 
+information you seek. If your question remains unanswered, explore the 
+additional options provided below._
+
+*   Questions should go to [GitHub Discussions](https://phalcon.io/discussions)
+*   Another way is to ask a question on [Stack Overflow](https://stackoverflow.com/) and tag it with [`phalcon`](https://stackoverflow.com/questions/tagged/phalcon)
+*   Come join the Phalcon [Discord](https://phalcon.io/discord)
+*   Our social network accounts are:
+  -   [Telegram](https://phalcon.io/telegram)
+  -   [Gab](https://phalcon.io/gab)
+  -   [MeWe](https://phalcon.io/mewe)
+  -   [Twitter](https://phalcon.io/t)
+  -   [Facebook](https://phalcon.io/fb)
+*   If you still believe that what you found is a bug, please [open an issue](https://github.com/phalcon/talon/issues/new)
+
+Please report bugs when you've exhausted all of the above options.
+
+## Requesting Features
+
+If you have a change or new feature in mind, please fill a [NFR](https://docs.phalcon.io/en/latest/new-feature-request) on GitHub.
 
 ## Setup
+
+Development runs entirely in Docker - you need only **Docker** and **Docker Compose**,
+no local PHP, Phalcon, or database setup.
 
 ```bash
 git clone https://github.com/phalcon/talon.git
@@ -23,6 +70,9 @@ runtime (both have defaults in `.env`):
 - `PHP_VERSION` - `8.1`-`8.5`.
 - `PHALCON_VARIANT` - `v5` (the Phalcon C extension) or `v6` (the `phalcon/phalcon` package).
 
+`.env` also holds `PROJECT_PREFIX` (the prefix of the container names), `UID`, and `GID`.
+These Docker-only variables are read by `docker-compose.yml`, not by Talon.
+
 When you change `PHP_VERSION` or `PHALCON_VARIANT`, rebuild and re-install - there are no
 named volumes to reset, dependencies live in your checkout:
 
@@ -37,8 +87,9 @@ Two equivalent workflows - use whichever you prefer.
 
 ### Inside the container (interactive)
 
-Bring the stack up once - Compose starts MySQL/PostgreSQL/Redis/Memcached and waits for the
-databases to be healthy - then work inside the long-lived `app` container:
+Bring the stack up once - Compose starts MariaDB/MySQL/PostgreSQL/Redis/Memcached, and the
+`app` container starts once the databases are healthy (`depends_on: service_healthy`) -
+then work inside the long-lived `app` container:
 
 ```bash
 docker compose up -d
@@ -62,9 +113,9 @@ Stop the stack with `docker compose down`.
 
 | Command | What it does |
 |---------|--------------|
-| `composer test` | the default suite (unit, functional, browser, sqlite) via `bin/talon` |
-| `composer test-coverage` | Clover report → `tests/_output/coverage.xml` |
-| `composer test-coverage-html` | HTML report → `tests/_output/coverage` |
+| `composer test` | the default suite (`unit`) via `bin/talon`; needs no database server |
+| `composer test-coverage` | Clover report → `tests/_output/coverage.xml`; runs the `unit`, `mariadb`, `mysql` and `pgsql` suites and merges the results, so it needs live MariaDB, MySQL and PostgreSQL servers |
+| `composer test-coverage-html` | HTML report → `tests/_output/coverage`; the same suites and servers as `test-coverage` |
 | `composer test-mutation` | Infection mutation testing → `tests/_output/infection/` |
 | `composer analyze` | PHPStan (max level) |
 | `composer cs` | PHP_CodeSniffer (PSR-12) |
@@ -72,14 +123,7 @@ Stop the stack with `docker compose down`.
 | `composer cs-fixer` | PHP-CS-Fixer (dry-run) |
 | `composer cs-fixer-fix` | PHP-CS-Fixer (apply) |
 
-The MySQL and PostgreSQL suites run through the repo's own runner (dogfooding
-the CLI); raw PHPUnit remains available as a fallback:
-
-```bash
-docker compose run --rm app php bin/talon run mysql pgsql
-# fallback, bypassing the runner:
-docker compose run --rm app vendor/bin/phpunit -c resources/phpunit.mysql.xml
-```
+The other suites (`mariadb`, `mysql`, `pgsql`, `sqlite`) run through the repo's own runner, for example `docker compose run --rm app php bin/talon run mysql pgsql` (see [The Command-Line Runner](https://talon.phalcon.io/latest/command-line-runner)).
 
 ## Before opening a pull request
 
@@ -89,4 +133,7 @@ docker compose run --rm app vendor/bin/phpunit -c resources/phpunit.mysql.xml
 - Code follows PSR-12, and `use` statements, properties, and methods are ordered
   alphabetically within their visibility group.
 
-See [`docs/index.md`](docs/index.md) for the full reference.
+See <https://talon.phalcon.io> for the full reference.
+
+Thanks! 
+Phalcon Team
