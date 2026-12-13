@@ -3,7 +3,7 @@ title: "Database Tests"
 description: "AbstractDatabaseTestCase: one cached connection for the active driver, row assertions, and the schema loaded on the first connection."
 ---
 
-`AbstractDatabaseTestCase` adds `DatabaseTrait`. The driver comes from the `driver` environment variable (`sqlite`, `mysql`, `mariadb`, `pgsql`; default `sqlite`). Credentials come from `Settings`, read from environment variables by default (see [Environment Variables](/1.0/environment-variables) and [`resources/.env.example`](https://github.com/phalcon/talon/blob/master/resources/.env.example)). For the DSN of each driver, see [Database options & DSN](/1.0/configuration#database-options--dsn).
+`AbstractDatabaseTestCase` adds `DatabaseTrait`. The driver comes from the [`driver` environment variable](/1.0/environment-variables#the-driver). Credentials come from `Settings`, read from environment variables by default (see [Environment Variables](/1.0/environment-variables) and [`resources/.env.example`](https://github.com/phalcon/talon/blob/master/resources/.env.example)). For the DSN of each driver, see [Database options & DSN](/1.0/configuration#database-options--dsn).
 
 Normally you set `dump_file` and the schema loads itself the first time a connection is built, so `setUp()` only seeds data:
 

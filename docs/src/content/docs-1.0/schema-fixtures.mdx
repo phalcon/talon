@@ -115,15 +115,7 @@ vendor/bin/talon schema         # every dialect
 vendor/bin/talon schema mysql   # one dialect
 ```
 
-The command is driven by five settings. `vendor/bin/talon schema` reads them only from the environment variables of its own process, not from a PHPUnit configuration file or the PHPUnit bootstrap file:
-
-| Setting            | Description                                                             |
-|--------------------|-------------------------------------------------------------------------|
-| `schema_source`    | Directory holding the fixture classes, relative to the project root     |
-| `schema_namespace` | Namespace prefix for those classes                                      |
-| `schema_output`    | Directory the artifacts are written to, relative to the project root    |
-| `schema_pre`       | Class emitted once, before the tables, for session setup or schema creation |
-| `schema_post`      | Class emitted once, after the tables, closing whatever `schema_pre` opened  |
+The command is driven by the five `schema_*` settings (see [Schema and connection](/1.0/environment-variables#schema-and-connection)). `vendor/bin/talon schema` reads them only from the environment variables of its own process, not from a PHPUnit configuration file or the PHPUnit bootstrap file.
 
 `schema_pre` and `schema_post` are ordinary `AbstractSchema` subclasses with an empty `$table`. Use them for statements that belong to the load as a whole, such as `SET FOREIGN_KEY_CHECKS=0` on MySQL or `CREATE SCHEMA IF NOT EXISTS` on PostgreSQL.
 
@@ -152,7 +144,7 @@ Point `dump_file` at the dialect directory. `AbstractDatabaseTestCase` loads it 
 
 ## Rebuilding one table
 
-Loading the whole schema once and truncating between tests remains the default - fast, ordered and dependency-safe. `addTable()` is the escape hatch for a test that needs one table rebuilt, typically a structural test about DDL itself:
+Loading the whole schema on the first connection of each test remains the default - fast, ordered and dependency-safe. `addTable()` is the escape hatch for a test that needs one table rebuilt, typically a structural test about DDL itself:
 
 ```php
 <?php

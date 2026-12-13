@@ -97,4 +97,4 @@ $settings->supportPath();           // {root}/tests/support
 
 Each accepts an optional relative suffix and can be overridden through the `paths` config key (e.g. `'paths' => ['output' => 'build/out']`).
 
-**Root discovery.** `Settings::fromEnv()` anchors `root` by walking up from the current working directory to the nearest `composer.json` (falling back to `getcwd()`), so paths are reliable regardless of where PHPUnit is launched. An explicit `root` (via `fromArray()` or `Talon::boot()`) always wins.
+**Root discovery.** `Settings::fromEnv()` anchors `root` by walking up from the current working directory to the nearest `composer.json` (falling back to `getcwd()`), so paths are reliable regardless of where PHPUnit is launched. An explicit `root` (the `root` key of `fromArray()`, or `Settings::fromEnv(['root' => $path])`) always wins.

@@ -29,7 +29,7 @@ final class CompaniesTest extends AbstractRestTestCase
 
 ## The base URL
 
-A relative URL is sent to the base URL. The base URL comes from the `TALON_REST_URL` environment variable, read by `Settings::fromEnv()` into the `rest_url` setting (`Settings::get('rest_url')`); the default is `http://127.0.0.1:8080`. It is resolved through Talon's shared `Settings`, so it is the same for every test in a run. To point one test somewhere else, call `useRestBaseUrl()`:
+A relative URL is sent to the base URL. The base URL comes from the [`TALON_REST_URL` environment variable](/1.0/environment-variables#rest), read by `Settings::fromEnv()` into the `rest_url` setting (`Settings::get('rest_url')`). It is resolved through Talon's shared `Settings`, so it is the same for every test in a run. To point one test somewhere else, call `useRestBaseUrl()`:
 
 ```php
 protected function setUp(): void

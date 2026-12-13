@@ -3,7 +3,7 @@ title: "Environment Variables"
 description: "Each environment variable that Talon reads, with its default and its use."
 ---
 
-`Settings::fromEnv()` reads these variables (and the per-driver PHPUnit configs set them). Each driver reads its own block, so MySQL and MariaDB are configured independently and can point at different servers. An empty default is an empty string.
+`Settings::fromEnv()` reads these variables (and the per-driver PHPUnit configs set them). An empty default is an empty string.
 
 ## The driver
 
@@ -89,14 +89,14 @@ These apply to every driver:
 | Variable           | Default | Used for |
 |--------------------|---------|----------|
 | `dump_file`        | empty   | schema artifact, auto-loaded the first time a connection is built for a driver - a dialect directory (`resources/schema/mysql`) or a flat `.sql` file |
-| `initial_queries`  | empty   | SQL run immediately after connecting, before any other statement |
+| `initial_queries`  | empty   | SQL run immediately after connecting (after the driver defaults: the PostgreSQL search path, the SQLite WAL mode), before the schema loads |
 | `schema_source`    | empty   | directory holding the schema fixture classes, relative to the project root |
 | `schema_namespace` | empty   | namespace prefix for those classes |
 | `schema_output`    | empty   | directory `talon schema` writes the artifacts to, relative to the project root |
-| `schema_pre`       | empty   | class emitted once, before the tables |
-| `schema_post`      | empty   | class emitted once, after the tables |
+| `schema_pre`       | empty   | fully qualified class name of the class emitted once, before the tables, for session setup or schema creation |
+| `schema_post`      | empty   | fully qualified class name of the class emitted once, after the tables, closing whatever `schema_pre` opened |
 
-`talon schema` reads the `schema_*` variables from the environment of its own process, not from a PHPUnit configuration file. See [Schema Fixtures](/1.0/schema-fixtures).
+For where `talon schema` reads these variables, see [Generating the artifacts](/1.0/schema-fixtures#generating-the-artifacts).
 
 ## REST
 

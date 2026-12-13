@@ -22,7 +22,7 @@ For `talon schema [drivers...]`, see [Generating the artifacts](/1.0/schema-fixt
 
 ## Suite discovery
 
-With zero configuration, suites are discovered from `phpunit*.xml` files in the project root and in `resources/`. `phpunit.xml.dist` becomes the `unit` suite (the default), and `phpunit.mysql.xml` becomes the `mysql` suite. An unmapped name throws `Exceptions\UnknownSuite`.
+With zero configuration, suites are discovered from `phpunit*.xml` files in the project root and in `resources/`. `phpunit.xml.dist` becomes the `unit` suite (the default), and `phpunit.mysql.xml` becomes the `mysql` suite. An unmapped name stops the run with exit code 1 and the message of `Exceptions\UnknownSuite`, which lists the mapped suites.
 
 Projects that need PHP ini flags or environment variables declare a `talon.php` at the project root:
 

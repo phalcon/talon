@@ -5,6 +5,10 @@ description: "AbstractBrowserTestCase: drive your application in-process across 
 
 For multi-request flows - login, forms, redirects - `AbstractBrowserTestCase` composes `BrowserTrait` (actions) and `BrowserAssertionsTrait` (page assertions). It drives your application **in-process**, with no web server, through a [symfony/browser-kit][browser-kit] bridge, so cookies and the session persist across requests within a test. You supply the app through `appFactory()`, exactly as for [functional tests](/1.0/functional-tests).
 
+:::warning[WARNING]
+The application under test must run with cookie encryption disabled. Talon reads each cookie from the `cookies` service of your application as plain text, and sends it back as plain text on the next request. The Phalcon `cookies` service encrypts cookies by default: with encryption on, the application tries to decrypt the plain value on the next request, and the cookie does not carry over. In the application that `appFactory()` returns, call `$cookies->useEncryption(false)` on the `cookies` service.
+:::
+
 ```php
 <?php
 
@@ -39,6 +43,6 @@ final class LoginTest extends AbstractBrowserTestCase
 | `getCookie($name)` / `setCookie($name, $value)` | read/write the browser cookie jar |
 | `assertPageContainsText($text)` / `assertPageMissingText($text)` | page-text assertions |
 
-Redirects are followed automatically and the session persists across requests, so a login in one request authenticates the next. A missing link, button, or form raises `Exceptions\ElementNotFound`. Browser tests require `symfony/browser-kit` and `symfony/dom-crawler`, which Talon installs.
+Redirects are followed automatically and the session persists across requests, so a login in one request authenticates the next. A missing link, button, or form raises `Exceptions\ElementNotFound`.
 
 [browser-kit]: https://symfony.com/doc/current/components/browser_kit.html
