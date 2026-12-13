@@ -6,6 +6,8 @@ All notable changes are documented here. The format is based on [Keep a Changelo
 
 ### Changed
 
+- The README heading and the nav of the documentation site show the talon mark of phalcon/assets from the site copy `docs/public/talon-mark.svg` (`docs-kit tokens`), and `resources/talon-mark.svg` is removed [#61](https://github.com/phalcon/talon/issues/61)
+
 ### Added
 
 - Added the documentation site <https://talon.phalcon.io> in `docs/`, on the docs kit of phalcon/assets: one text for Talon, with the REST test surface and the mock helpers [#57](https://github.com/phalcon/talon/issues/57)
