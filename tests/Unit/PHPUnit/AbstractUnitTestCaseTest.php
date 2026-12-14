@@ -17,7 +17,7 @@ use Phalcon\Di\Di;
 use Phalcon\Di\FactoryDefault;
 use Phalcon\Talon\PHPUnit\AbstractUnitTestCase;
 use Phalcon\Talon\Tests\Fakes\MockSubject;
-use PHPUnit\Framework\SkippedTestSuiteError;
+use PHPUnit\Framework\SkippedWithMessageException;
 use ReflectionMethod;
 
 final class AbstractUnitTestCaseTest extends AbstractUnitTestCase
@@ -29,13 +29,16 @@ final class AbstractUnitTestCaseTest extends AbstractUnitTestCase
         $this->addToAssertionCount(1);
     }
 
-    public function testCheckExtensionIsLoadedThrowsForMissingExtension(): void
+    public function testCheckExtensionIsLoadedSkipsForMissingExtension(): void
     {
         try {
             $this->checkExtensionIsLoaded('a_missing_extension');
-            $this->fail('Expected a SkippedTestSuiteError');
-        } catch (SkippedTestSuiteError $exception) {
-            $this->assertStringContainsString('not loaded', $exception->getMessage());
+            $this->fail('Expected the test to be skipped');
+        } catch (SkippedWithMessageException $exception) {
+            $this->assertSame(
+                "Extension 'a_missing_extension' is not loaded. Skipping test",
+                $exception->getMessage()
+            );
         }
     }
 
