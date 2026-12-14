@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Phalcon\Talon\Tests\Traits;
 
+use Phalcon\Talon\Exceptions\InvalidConfiguration;
 use Phalcon\Talon\Settings;
 use Phalcon\Talon\Talon;
 use Phalcon\Talon\Traits\DatabaseTrait;
@@ -31,8 +32,9 @@ final class DatabaseTraitTest extends TestCase
     protected function setUp(): void
     {
         Talon::useSettings(Settings::fromArray([
-            'root' => '/app',
-            'db'   => ['sqlite' => ['dbname' => ':memory:']],
+            'root'   => '/app',
+            'db'     => ['sqlite' => ['dbname' => ':memory:']],
+            'driver' => 'sqlite',
         ]));
         self::resetConnections();
 
@@ -68,6 +70,7 @@ final class DatabaseTraitTest extends TestCase
         Talon::useSettings(Settings::fromArray([
             'root'      => '/app',
             'db'        => ['sqlite' => ['dbname' => ':memory:']],
+            'driver'    => 'sqlite',
             'dump_file' => dirname(__DIR__) . '/Fakes/seeded-users.sql',
         ]));
         self::resetConnections();
@@ -75,9 +78,11 @@ final class DatabaseTraitTest extends TestCase
         $this->assertInDatabase('seeded_users', ['id' => 1]);
     }
 
-    public function testGetDriverDefaultsToSqlite(): void
+    public function testGetConnectionThrowsWhenTheDriverIsMissing(): void
     {
-        $this->assertSame('sqlite', $this->getDriver());
+        $this->useDriverSettings([]);
+
+        $this->getConnection();
     }
 
     public function testGetDriverIgnoresTheEnvironmentAfterTheSettingsAreBuilt(): void
@@ -97,6 +102,27 @@ final class DatabaseTraitTest extends TestCase
         Talon::useSettings(Settings::fromArray(['root' => '/app', 'driver' => 'mysql']));
 
         $this->assertSame('mysql', $this->getDriver());
+    }
+
+    public function testGetDriverThrowsWhenTheDriverIsEmpty(): void
+    {
+        $this->useDriverSettings(['driver' => '']);
+
+        $this->getDriver();
+    }
+
+    public function testGetDriverThrowsWhenTheDriverIsMissing(): void
+    {
+        $this->useDriverSettings([]);
+
+        $this->getDriver();
+    }
+
+    public function testGetDriverThrowsWhenTheDriverIsNotAString(): void
+    {
+        $this->useDriverSettings(['driver' => 123]);
+
+        $this->getDriver();
     }
 
     public function testPublicApiVisibility(): void
@@ -128,5 +154,22 @@ final class DatabaseTraitTest extends TestCase
                 $method
             );
         }
+    }
+
+    /**
+     * Settings with the given driver key, and the error that a driver which is
+     * not set must give.
+     *
+     * @param array<string, mixed> $config
+     */
+    private function useDriverSettings(array $config): void
+    {
+        Talon::useSettings(Settings::fromArray(['root' => '/app', ...$config]));
+        self::resetConnections();
+
+        $this->expectException(InvalidConfiguration::class);
+        $this->expectExceptionMessage(
+            "Invalid configuration: the 'driver' setting is required and must be a non-empty string"
+        );
     }
 }

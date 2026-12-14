@@ -17,6 +17,7 @@ use Phalcon\Talon\Contracts\Connection as ConnectionContract;
 use Phalcon\Talon\Contracts\Settings;
 use Phalcon\Talon\Database\Connection;
 use Phalcon\Talon\Database\Dialect;
+use Phalcon\Talon\Exceptions\InvalidConfiguration;
 use Phalcon\Talon\Talon;
 
 use function is_string;
@@ -111,8 +112,11 @@ trait DatabaseTrait
 
     private function databaseDriver(): string
     {
-        $driver = $this->getSettings()->get('driver', 'sqlite');
+        $driver = $this->getSettings()->get('driver');
+        if (!is_string($driver) || $driver === '') {
+            throw new InvalidConfiguration("the 'driver' setting is required and must be a non-empty string");
+        }
 
-        return is_string($driver) ? $driver : 'sqlite';
+        return $driver;
     }
 }

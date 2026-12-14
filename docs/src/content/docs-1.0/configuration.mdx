@@ -21,6 +21,8 @@ Talon::boot(Settings::fromArray([
                       'username' => 'root', 'password' => '', 'charset' => 'utf8mb4'],
         'sqlite'  => ['dbname' => ':memory:'],
     ],
+    'driver'   => 'sqlite',                  // the active database driver
+    'rest_url' => 'http://127.0.0.1:8080',   // the base URL of REST tests
     'services' => [
         'redis'        => ['host' => '127.0.0.1', 'port' => 6379, 'index' => 0],
         'memcached'    => ['host' => '127.0.0.1', 'port' => 11211, 'weight' => 0],
@@ -36,9 +38,11 @@ $settings = Settings::fromEnv();
 
 `fromArray()` requires a non-empty `root`. Any other key, such as `driver`, `dump_file` or `schema_source`, is kept as it is and read with `get()`. `dump_file` names the schema root (the loader uses the folder of the dialect of the driver), one dialect folder, or a flat `.sql` file (see [Loading a schema](/1.0/schema-fixtures#loading-a-schema)). `fromEnv()` reads the `DATA_*` variables (see [Environment Variables](/1.0/environment-variables)) and auto-discovers `root` (see [directory accessors](#directory-accessors)).
 
+`fromArray()` gives no default for a key that it does not get, and the helpers have no default of their own. Without `driver`, the database helpers throw `Exceptions\InvalidConfiguration`. Without `rest_url`, a REST request to a relative URL throws `Exceptions\InvalidConfiguration` (see [The base URL](/1.0/rest-tests#the-base-url)). Without a `memcached` service with `host` and `port`, the Memcached helpers skip the test (see [Service Tests](/1.0/service-tests)).
+
 ## The `getSettings()` seam
 
-`DatabaseTrait` resolves configuration through `getSettings()`, which by default returns `Talon::settings()`. The driver is `getSettings()->get('driver', 'sqlite')`, so the `driver` key of `fromArray()` sets it. To customize it for a subset of tests, override it in a project base class:
+`DatabaseTrait` resolves configuration through `getSettings()`, which by default returns `Talon::settings()`. The driver is `getSettings()->get('driver')`, so the `driver` key of `fromArray()` sets it. To customize it for a subset of tests, override it in a project base class:
 
 ```php
 abstract class TestCase extends \Phalcon\Talon\PHPUnit\AbstractDatabaseTestCase

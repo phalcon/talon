@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Phalcon\Talon\Tests\Traits;
 
+use Phalcon\Talon\Exceptions\InvalidConfiguration;
 use Phalcon\Talon\PHPUnit\AbstractUnitTestCase;
 use Phalcon\Talon\Settings;
 use Phalcon\Talon\Talon;
@@ -48,23 +49,49 @@ final class RestTraitDefaultsTest extends AbstractUnitTestCase
         $this->assertSame('http://from.settings:9000', $this->restBaseUrl());
     }
 
-    public function testRestBaseUrlFallsBackWhenEmpty(): void
+    public function testRestBaseUrlOverrideNeedsNoSetting(): void
     {
-        Talon::useSettings(Settings::fromArray([
-            'root'     => '/app',
-            'rest_url' => '',
-        ]));
+        Talon::useSettings(Settings::fromArray(['root' => '/app']));
 
-        $this->assertSame('http://127.0.0.1:8080', $this->restBaseUrl());
+        $this->useRestBaseUrl('http://override.test:9000');
+
+        $this->assertSame('http://override.test:9000', $this->restBaseUrl());
     }
 
-    public function testRestBaseUrlFallsBackWhenNotAString(): void
+    public function testRestBaseUrlThrowsWhenEmpty(): void
     {
-        Talon::useSettings(Settings::fromArray([
-            'root'     => '/app',
-            'rest_url' => 123,
-        ]));
+        $this->assertRestUrlNotSet(['rest_url' => '']);
+    }
 
-        $this->assertSame('http://127.0.0.1:8080', $this->restBaseUrl());
+    public function testRestBaseUrlThrowsWhenMissing(): void
+    {
+        $this->assertRestUrlNotSet([]);
+    }
+
+    public function testRestBaseUrlThrowsWhenNotAString(): void
+    {
+        $this->assertRestUrlNotSet(['rest_url' => 123]);
+    }
+
+    public function testRestUrlOfAnAbsoluteUrlNeedsNoSetting(): void
+    {
+        Talon::useSettings(Settings::fromArray(['root' => '/app']));
+
+        $this->assertSame('http://absolute.test/users', $this->restUrl('http://absolute.test/users'));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    private function assertRestUrlNotSet(array $config): void
+    {
+        Talon::useSettings(Settings::fromArray(['root' => '/app', ...$config]));
+
+        $this->expectException(InvalidConfiguration::class);
+        $this->expectExceptionMessage(
+            "Invalid configuration: the 'rest_url' setting is required and must be a non-empty string"
+        );
+
+        $this->restBaseUrl();
     }
 }
