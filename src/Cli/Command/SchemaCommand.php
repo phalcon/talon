@@ -28,7 +28,9 @@ use const PHP_EOL;
 use const STDOUT;
 
 /**
- * Emits one flat SQL dump per dialect from the project's schema definitions.
+ * Writes the project's schema definitions as one folder for each dialect under
+ * schema_output: a SQL file for each table, the pre- and post-schema files, and
+ * manifest.json.
  */
 final class SchemaCommand
 {

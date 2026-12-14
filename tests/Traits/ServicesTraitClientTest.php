@@ -16,6 +16,7 @@ namespace Phalcon\Talon\Tests\Traits;
 use Phalcon\Talon\Settings;
 use Phalcon\Talon\Talon;
 use Phalcon\Talon\Traits\ServicesTrait;
+use PHPUnit\Framework\SkippedWithMessageException;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -24,8 +25,8 @@ use function dirname;
 /**
  * Exercises createMemcachedClient() and createRedisClient() directly. The
  * Memcached tests assert the exact host and port that reach
- * Memcached::addServer() for configured, castable, missing and non-scalar
- * service options. The Redis tests assert the parameters that reach the
+ * Memcached::addServer() for configured and castable service options, and
+ * the skip for missing and non-scalar ones. The Redis tests assert the parameters that reach the
  * predis client. No connection is made: getServerList() and getParameters()
  * report the configuration without touching the network.
  */
@@ -52,28 +53,32 @@ final class ServicesTraitClientTest extends TestCase
         $this->assertSame(11255, $servers[0]['port']);
     }
 
-    public function testCreateMemcachedClientDefaultsWhenOptionsAreMissing(): void
+    public function testCreateMemcachedClientSkipsWhenOptionsAreMissing(): void
     {
         $this->useMemcachedOptions([]);
 
-        /** @var array<int, array{host: string, port: int}> $servers */
-        $servers = $this->createMemcachedClient()->getServerList();
-
-        $this->assertCount(1, $servers);
-        $this->assertSame('127.0.0.1', $servers[0]['host']);
-        $this->assertSame(11211, $servers[0]['port']);
+        $this->assertMemcachedNotConfigured();
     }
 
-    public function testCreateMemcachedClientDefaultsWhenOptionsAreNotScalar(): void
+    public function testCreateMemcachedClientSkipsWhenOptionsAreNotScalar(): void
     {
         $this->useMemcachedOptions(['host' => ['192.0.2.10'], 'port' => [11255]]);
 
-        /** @var array<int, array{host: string, port: int}> $servers */
-        $servers = $this->createMemcachedClient()->getServerList();
+        $this->assertMemcachedNotConfigured();
+    }
 
-        $this->assertCount(1, $servers);
-        $this->assertSame('127.0.0.1', $servers[0]['host']);
-        $this->assertSame(11211, $servers[0]['port']);
+    public function testCreateMemcachedClientSkipsWhenTheHostIsMissing(): void
+    {
+        $this->useMemcachedOptions(['port' => 11255]);
+
+        $this->assertMemcachedNotConfigured();
+    }
+
+    public function testCreateMemcachedClientSkipsWhenThePortIsNotScalar(): void
+    {
+        $this->useMemcachedOptions(['host' => '192.0.2.10', 'port' => [11255]]);
+
+        $this->assertMemcachedNotConfigured();
     }
 
     public function testCreateMemcachedClientUsesConfiguredHostAndPort(): void
@@ -123,7 +128,7 @@ final class ServicesTraitClientTest extends TestCase
         // Execute the real seam bodies so this test covers the mutated
         // lines (infection pairs tests with mutants via line coverage);
         // the stub-host tests only ever run the overridden seams.
-        $this->useMemcachedOptions([]);
+        $this->useMemcachedOptions(['host' => '127.0.0.1', 'port' => 11211]);
         $this->createMemcachedClient();
         $this->createRedisClient();
         $this->assertTrue($this->memcachedAvailable());
@@ -133,6 +138,19 @@ final class ServicesTraitClientTest extends TestCase
         $this->assertTrue((new ReflectionMethod(self::class, 'createRedisClient'))->isProtected());
         $this->assertTrue((new ReflectionMethod(self::class, 'memcachedAvailable'))->isProtected());
         $this->assertTrue((new ReflectionMethod(self::class, 'redisAvailable'))->isProtected());
+    }
+
+    private function assertMemcachedNotConfigured(): void
+    {
+        try {
+            $this->createMemcachedClient();
+            $this->fail('Expected the test to be skipped');
+        } catch (SkippedWithMessageException $exception) {
+            $this->assertSame(
+                'Memcached is not configured: the memcached service has no host or port',
+                $exception->getMessage()
+            );
+        }
     }
 
     /**

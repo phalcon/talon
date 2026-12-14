@@ -95,11 +95,15 @@ trait ServicesTrait
     protected function createMemcachedClient(): Memcached
     {
         $options = $this->settings()->getServiceOptions('memcached');
-        $host    = isset($options['host']) && is_scalar($options['host']) ? (string) $options['host'] : '127.0.0.1';
-        $port    = isset($options['port']) && is_scalar($options['port']) ? (int) $options['port'] : 11211;
+        $host    = $options['host'] ?? null;
+        $port    = $options['port'] ?? null;
+
+        if (!is_scalar($host) || !is_scalar($port)) {
+            $this->markTestSkipped('Memcached is not configured: the memcached service has no host or port');
+        }
 
         $client = new Memcached();
-        $client->addServer($host, $port);
+        $client->addServer((string) $host, (int) $port);
 
         return $client;
     }
