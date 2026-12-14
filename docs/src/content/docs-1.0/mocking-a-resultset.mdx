@@ -3,7 +3,7 @@ title: "Mocking a Resultset"
 description: "ResultSetTrait: a mocked Phalcon resultset with no database, for code that consumes resultsets."
 ---
 
-To assert against model logic without a database, mock a resultset with `ResultSetTrait`. `ResultSetTrait::mockResultSet()` builds a mocked `Phalcon\Mvc\Model\Resultset` with no database - handy for testing code that consumes resultsets.
+To assert against model logic without a database, mock a resultset with `ResultSetTrait`. `ResultSetTrait::mockResultSet()` builds a test stub of `Phalcon\Mvc\Model\Resultset` with no database - handy for testing code that consumes resultsets.
 
 ```php
 <?php
@@ -28,9 +28,11 @@ final class ReportTest extends TestCase
 
 The mock supports `count()`, `getFirst()`, `getLast()`, `toArray()`, `seek()`, and iteration (`valid`/`key`/`next`). Pass a `Resultset` subclass as the second argument to mimic it; a non-`Resultset` class throws `Exceptions\InvalidResultsetClass`.
 
+The result is a test stub (`Resultset&Stub`), not a mock object: PHPUnit 12.5 and later show a notice for each mock object without expectations, and a stub does not get it. To set expectations with `expects()`, build a mock object yourself with `createMock()` or `getMockBuilder()`.
+
 ## How the mock is built
 
-`mockResultSet()` calls the public constructor of `Resultset` with an `ArrayResult` of the data set, also for a subclass. `count()` and `seek()` are final, so they run the Phalcon code over the rows. `getFirst()`, `getLast()`, `toArray()`, `valid()`, `key()` and `next()` are stubs that read the data set. The other methods that are not final are stubs that return the defaults of PHPUnit.
+`mockResultSet()` builds the stub with `createStub()`, then calls the public constructor of `Resultset` with an `ArrayResult` of the data set, also for a subclass. `count()` and `seek()` are final, so they run the Phalcon code over the rows. `getFirst()`, `getLast()`, `toArray()`, `valid()`, `key()` and `next()` are stubs that read the data set. The other methods that are not final are stubs that return the defaults of PHPUnit.
 
 `current()` is not supported. On `Resultset`, it is a stub that returns `null`. On a subclass where `current()` is final (`Simple`, `Complex`), it hydrates the row with the model and the column data that only the constructor of the subclass sets, so it fails: an `Error` with phalcon/phalcon, a fatal error with ext-phalcon. Do not iterate such a mock with `foreach`; use `valid()`, `key()` and `next()`, or `toArray()`.
 
