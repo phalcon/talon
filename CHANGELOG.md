@@ -8,10 +8,12 @@ All notable changes are documented here. The format is based on [Keep a Changelo
 
 - The README heading and the nav of the documentation site show the talon mark of phalcon/assets from the site copy `docs/public/talon-mark.svg` (`docs-kit tokens`), and `resources/talon-mark.svg` is removed [#61](https://github.com/phalcon/talon/issues/61)
 - Talon requires `phpunit/phpunit` `^10.5 || ^11.5 || ^12.5.1 || ^13.0` (before, PHPUnit was only a development requirement), and CI runs the tests of `AbstractUnitTestCase` on the newest PHPUnit 11, 12 and 13 [#68](https://github.com/phalcon/talon/issues/68)
+- `mockResultSet()` builds the mock through the public constructor of `Phalcon\Mvc\Model\Resultset`, with an `ArrayResult` of the data set, also for a subclass in `$className`. It writes no protected property of `Resultset`. `count()`, `seek()`, `getFirst()`, `getLast()`, `toArray()` and `valid()`/`key()`/`next()` give the same results. `current()` on a mock of a subclass where it is final (`Simple`, `Complex`) now hydrates the row and fails (an `Error` with phalcon/phalcon, a fatal error with ext-phalcon), where before it returned `null`, so do not iterate such a mock with `foreach` [#66](https://github.com/phalcon/talon/issues/66)
 
 ### Added
 
 - Added the documentation site <https://talon.phalcon.io> in `docs/`, on the docs kit of phalcon/assets: one text for Talon, with the REST test surface and the mock helpers [#57](https://github.com/phalcon/talon/issues/57)
+- `Phalcon\Talon\Database\ArrayResult`: a `Phalcon\Db\ResultInterface` over an array of rows, with no database. `getInternalResult()` throws the new `InternalResultNotAvailable`, because no PDO statement exists [#66](https://github.com/phalcon/talon/issues/66)
 
 ### Fixed
 

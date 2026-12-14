@@ -26,4 +26,25 @@ final class ReportTest extends TestCase
 }
 ```
 
-The mock supports `count()`, `getFirst()`, `getLast()`, `toArray()`, and iteration (`valid`/`key`/`next`). Pass a `Resultset` subclass as the second argument to mimic it; a non-`Resultset` class throws `Exceptions\InvalidResultsetClass`.
+The mock supports `count()`, `getFirst()`, `getLast()`, `toArray()`, `seek()`, and iteration (`valid`/`key`/`next`). Pass a `Resultset` subclass as the second argument to mimic it; a non-`Resultset` class throws `Exceptions\InvalidResultsetClass`.
+
+## How the mock is built
+
+`mockResultSet()` calls the public constructor of `Resultset` with an `ArrayResult` of the data set, also for a subclass. `count()` and `seek()` are final, so they run the Phalcon code over the rows. `getFirst()`, `getLast()`, `toArray()`, `valid()`, `key()` and `next()` are stubs that read the data set. The other methods that are not final are stubs that return the defaults of PHPUnit.
+
+`current()` is not supported. On `Resultset`, it is a stub that returns `null`. On a subclass where `current()` is final (`Simple`, `Complex`), it hydrates the row with the model and the column data that only the constructor of the subclass sets, so it fails: an `Error` with phalcon/phalcon, a fatal error with ext-phalcon. Do not iterate such a mock with `foreach`; use `valid()`, `key()` and `next()`, or `toArray()`.
+
+## ArrayResult
+
+`Phalcon\Talon\Database\ArrayResult` implements `Phalcon\Db\ResultInterface` over an array of rows, with no database. Each row is an array, as a database driver gives it. `fetch()` and `fetchArray()` give the rows in order, then `false`; `fetchAll()` gives the rows after the cursor; `dataSeek()` moves the cursor and `execute()` moves it back to the start; `numRows()` counts all the rows. `setFetchMode()` keeps the rows as they are. `getInternalResult()` throws `Exceptions\InternalResultNotAvailable`, because no PDO statement exists.
+
+```php
+<?php
+
+use Phalcon\Talon\Database\ArrayResult;
+
+$result = new ArrayResult([['id' => 1], ['id' => 2]]);
+
+$result->fetch();    // ['id' => 1]
+$result->numRows();  // 2
+```
