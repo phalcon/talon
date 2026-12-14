@@ -53,6 +53,14 @@ final class SchemaCommandTest extends TestCase
         parent::tearDown();
     }
 
+    public function testDriverNameWritesTheFolderOfItsDialect(): void
+    {
+        $this->assertSame(0, $this->command()->execute(['mariadb']));
+
+        $this->assertFileExists($this->output . '/mysql/manifest.json');
+        $this->assertDirectoryDoesNotExist($this->output . '/mariadb');
+    }
+
     public function testMissingOutputSettingThrows(): void
     {
         $this->assertRejected(
@@ -78,6 +86,30 @@ final class SchemaCommandTest extends TestCase
             $this->output . '/missing',
             $this->output . '/out'
         );
+    }
+
+    public function testTheEnvOfTalonPhpWinsOverTheSettings(): void
+    {
+        $namespace = 'Phalcon\\Talon\\Tests\\Fixtures\\Schema';
+        $stdout    = fopen('php://memory', 'rb+');
+        $this->assertIsResource($stdout);
+
+        $command = new SchemaCommand(
+            Settings::fromArray(['root' => $this->root(), 'schema_output' => 'tests/_output/schema-command/shell']),
+            $stdout,
+            [
+                'schema_source'    => 'tests/Fixtures/Schema',
+                'schema_namespace' => $namespace,
+                'schema_output'    => 'tests/_output/schema-command/talon',
+                'schema_pre'       => $namespace . '\\PreSchema',
+                'schema_post'      => $namespace . '\\PostSchema',
+            ]
+        );
+
+        $this->assertSame(0, $command->execute(['sqlite']));
+
+        $this->assertFileExists($this->output . '/talon/sqlite/manifest.json');
+        $this->assertDirectoryDoesNotExist($this->output . '/shell');
     }
 
     public function testUnknownDriverArgumentThrows(): void

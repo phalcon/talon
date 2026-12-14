@@ -19,7 +19,6 @@ use Phalcon\Talon\Database\Schema\SchemaCollector;
 use Phalcon\Talon\Database\Schema\SchemaGenerator;
 use Phalcon\Talon\Database\Schema\SchemaWriter;
 use Phalcon\Talon\Exceptions\InvalidConfiguration;
-use Phalcon\Talon\Exceptions\UnknownDriver;
 
 use function fwrite;
 use function is_dir;
@@ -34,11 +33,13 @@ use const STDOUT;
 final class SchemaCommand
 {
     /**
-     * @param resource $stdout
+     * @param resource              $stdout
+     * @param array<string, string> $env    the global env of talon.php: it wins over the settings, as for talon run
      */
     public function __construct(
         private readonly Settings $settings,
         private $stdout = STDOUT,
+        private readonly array $env = [],
     ) {
     }
 
@@ -84,7 +85,7 @@ final class SchemaCommand
 
         $dialects = [];
         foreach ($arguments as $name) {
-            $dialects[] = Dialect::tryFrom($name) ?? throw new UnknownDriver($name);
+            $dialects[] = Dialect::forDriver($name);
         }
 
         return $dialects;
@@ -95,7 +96,8 @@ final class SchemaCommand
         $value = $this->setting($key);
         if ($value === '') {
             throw new InvalidConfiguration(
-                $key . ' is not set (talon schema reads the schema_* settings only from the environment)'
+                $key . ' is not set (talon schema reads the schema_* settings from the environment'
+                . ' and the env of talon.php)'
             );
         }
 
@@ -104,7 +106,7 @@ final class SchemaCommand
 
     private function setting(string $key): string
     {
-        $value = $this->settings->get($key, '');
+        $value = $this->env[$key] ?? $this->settings->get($key, '');
 
         return is_string($value) ? $value : '';
     }
