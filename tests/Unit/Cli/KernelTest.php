@@ -15,8 +15,11 @@ namespace Phalcon\Talon\Tests\Unit\Cli;
 
 use Composer\InstalledVersions;
 use Phalcon\Talon\Cli\Kernel;
+use Phalcon\Talon\Settings;
+use Phalcon\Talon\Talon;
 use PHPUnit\Framework\TestCase;
 
+use function dirname;
 use function fopen;
 use function putenv;
 use function rewind;
@@ -40,6 +43,11 @@ final class KernelTest extends TestCase
         $this->assertNotFalse($err);
         $this->stdout = $out;
         $this->stderr = $err;
+    }
+
+    protected function tearDown(): void
+    {
+        Talon::reset();
     }
 
     public function testDecorationIsOffWhenNoColorIsSet(): void
@@ -86,6 +94,19 @@ final class KernelTest extends TestCase
         $this->assertStringNotContainsString("\033[", $output);
     }
 
+    public function testRunUsesTheRootOfTheSettings(): void
+    {
+        $this->useRoot($this->configuredProject());
+
+        $code = $this->kernel()->handle(['talon', 'run', 'oracle']);
+
+        $this->assertSame(1, $code);
+        $this->assertSame(
+            "talon: Unknown suite 'oracle'. Available suites: unit, db" . PHP_EOL,
+            $this->stream($this->stderr)
+        );
+    }
+
     public function testSchemaRendersACleanErrorForAnUnknownDriver(): void
     {
         $code = $this->kernel()->handle(['talon', 'schema', 'oracle']);
@@ -97,12 +118,35 @@ final class KernelTest extends TestCase
         );
     }
 
+    public function testSchemaUsesTheSettings(): void
+    {
+        $this->useRoot($this->configuredProject());
+
+        $code = $this->kernel()->handle(['talon', 'schema', 'sqlite']);
+
+        $this->assertSame(1, $code);
+        $this->assertStringStartsWith(
+            'talon: Invalid configuration: schema_source is not set',
+            $this->stream($this->stderr)
+        );
+    }
+
     public function testSuitesListsTheRepoSuites(): void
     {
         $code = $this->kernel()->handle(['talon', 'suites']);
 
         $this->assertSame(0, $code);
         $this->assertStringContainsString('mysql', $this->stream($this->stdout));
+    }
+
+    public function testSuitesUsesTheRootOfTheSettings(): void
+    {
+        $this->useRoot($this->configuredProject());
+
+        $code = $this->kernel()->handle(['talon', 'suites']);
+
+        $this->assertSame(0, $code);
+        $this->assertStringContainsString('custom/db.xml', $this->stream($this->stdout));
     }
 
     public function testUnknownCommandFails(): void
@@ -139,6 +183,11 @@ final class KernelTest extends TestCase
         );
     }
 
+    private function configuredProject(): string
+    {
+        return dirname(__DIR__, 2) . '/Fakes/Cli/configured';
+    }
+
     private function kernel(?bool $decorated = null): Kernel
     {
         return new Kernel($this->stdout, $this->stderr, $decorated);
@@ -152,5 +201,10 @@ final class KernelTest extends TestCase
         rewind($stream);
 
         return (string) stream_get_contents($stream);
+    }
+
+    private function useRoot(string $root): void
+    {
+        Talon::useSettings(Settings::fromArray(['root' => $root]));
     }
 }
