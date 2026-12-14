@@ -15,6 +15,7 @@ namespace Phalcon\Talon\Tests\Unit\Http;
 
 use Phalcon\Talon\Http\HttpCode;
 use Phalcon\Talon\PHPUnit\AbstractUnitTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 use function constant;
 
@@ -93,9 +94,8 @@ final class HttpCodeTest extends AbstractUnitTestCase
     /**
      * Every constant must resolve to the code it names, and every constant must
      * have a phrase - a constant without one would silently report 'Unknown'.
-     *
-     * @dataProvider providerConstants
      */
+    #[DataProvider('providerConstants')]
     public function testConstantResolvesToItsCodeAndHasAPhrase(string $name, int $code): void
     {
         $this->assertSame($code, constant(HttpCode::class . '::' . $name));
@@ -107,9 +107,7 @@ final class HttpCodeTest extends AbstractUnitTestCase
         $this->assertSame('599 (Unknown)', HttpCode::getDescription(599));
     }
 
-    /**
-     * @dataProvider providerDescriptions
-     */
+    #[DataProvider('providerDescriptions')]
     public function testGetDescriptionReturnsCodeAndPhrase(int $code, string $expected): void
     {
         $this->assertSame($expected, HttpCode::getDescription($code));

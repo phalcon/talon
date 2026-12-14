@@ -27,12 +27,9 @@ final class ServicesTraitStubHost extends ServicesTraitHost
 
     public bool $hasRedis = true;
 
-    public function __construct(
-        public StubMemcachedClient $memcachedClient,
-        public StubRedisClient $redisClient,
-    ) {
-        parent::__construct();
-    }
+    public StubMemcachedClient $memcachedClient;
+
+    public StubRedisClient $redisClient;
 
     protected function createMemcachedClient(): Memcached
     {

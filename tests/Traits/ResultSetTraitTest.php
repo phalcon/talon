@@ -50,9 +50,9 @@ final class ResultSetTraitTest extends TestCase
 
     public function testMockReportsCountAndFirstLast(): void
     {
-        $first  = $this->createMock(ModelInterface::class);
-        $middle = $this->createMock(ModelInterface::class);
-        $last   = $this->createMock(ModelInterface::class);
+        $first  = $this->createStub(ModelInterface::class);
+        $middle = $this->createStub(ModelInterface::class);
+        $last   = $this->createStub(ModelInterface::class);
 
         $mock = $this->mockResultSet([$first, $middle, $last]);
 
@@ -75,8 +75,8 @@ final class ResultSetTraitTest extends TestCase
 
     public function testMockSupportsIteration(): void
     {
-        $first  = $this->createMock(ModelInterface::class);
-        $second = $this->createMock(ModelInterface::class);
+        $first  = $this->createStub(ModelInterface::class);
+        $second = $this->createStub(ModelInterface::class);
         $mock   = $this->mockResultSet([$first, $second]);
 
         $this->assertTrue($mock->valid());

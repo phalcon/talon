@@ -17,7 +17,7 @@ use Phalcon\Mvc\Model\Resultset;
 use Phalcon\Mvc\ModelInterface;
 use Phalcon\Talon\Database\ArrayResult;
 use Phalcon\Talon\Exceptions\InvalidResultsetClass;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use ReflectionMethod;
 
 use function array_key_first;
@@ -37,15 +37,17 @@ trait ResultSetTrait
      * @param array<int|string, mixed> $dataSet
      * @param class-string             $className
      *
-     * @return MockObject&Resultset<int, ModelInterface>
+     * @return Resultset<int, ModelInterface>&Stub
      */
-    public function mockResultSet(array $dataSet, string $className = Resultset::class): MockObject
+    public function mockResultSet(array $dataSet, string $className = Resultset::class): Stub
     {
         if ($className !== Resultset::class && !is_a($className, Resultset::class, true)) {
             throw new InvalidResultsetClass($className);
         }
 
-        $mock = $this->createMock($className);
+        // A test stub, not a mock object: PHPUnit 12.5 and later show a notice
+        // for each mock object without expectations.
+        $mock = $this->createStub($className);
 
         // count() and seek() are final: the public constructor of Resultset
         // gives them the rows. A subclass constructor has other parameters,
