@@ -20,6 +20,8 @@ use Phalcon\Talon\Traits\ResultSetTrait;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
+use function range;
+
 final class ResultSetTraitTest extends TestCase
 {
     use ResultSetTrait;
@@ -35,6 +37,9 @@ final class ResultSetTraitTest extends TestCase
 
         $this->assertCount(0, $mock);
         $this->assertNull($mock->getFirst());
+        $this->assertNull($mock->getLast());
+        $this->assertSame([], $mock->toArray());
+        $this->assertFalse($mock->valid());
     }
 
     public function testInvalidClassThrows(): void
@@ -84,16 +89,73 @@ final class ResultSetTraitTest extends TestCase
         $this->assertFalse($mock->valid());
     }
 
-    public function testSeekReadsTheInjectedRows(): void
+    public function testMockWithMoreThan32Rows(): void
     {
-        $first  = $this->createMock(ModelInterface::class);
-        $second = $this->createMock(ModelInterface::class);
-        $mock   = $this->mockResultSet([$first, $second]);
+        $records = $this->records(33);
+        $mock    = $this->mockResultSet($records);
 
-        // seek() is final and reads the injected rows property directly;
-        // without the injected rows it cannot position onto row 1.
+        $this->assertCount(33, $mock);
+        $this->assertSame($records[0], $mock->getFirst());
+        $this->assertSame($records[32], $mock->getLast());
+        $this->assertSame($records, $mock->toArray());
+
+        $keys = [];
+        while ($mock->valid()) {
+            $keys[] = $mock->key();
+            $mock->next();
+        }
+        $this->assertSame(range(0, 32), $keys);
+    }
+
+    public function testMockWithOneRow(): void
+    {
+        $records = $this->records(1);
+        $mock    = $this->mockResultSet($records);
+
+        $this->assertCount(1, $mock);
+        $this->assertSame($records[0], $mock->getFirst());
+        $this->assertSame($records[0], $mock->getLast());
+        $this->assertSame($records, $mock->toArray());
+        $this->assertTrue($mock->valid());
+        $this->assertSame(0, $mock->key());
+
+        $mock->next();
+        $this->assertFalse($mock->valid());
+    }
+
+    public function testSeekMovesOverTheRows(): void
+    {
+        $mock = $this->mockResultSet($this->records(3));
+
+        // seek() is final: it runs the Phalcon code over the rows.
+        $mock->seek(2);
+        $mock->seek(0);
         $mock->seek(1);
+        $mock->seek(3);
+        $this->mockResultSet([])->seek(0);
 
-        $this->addToAssertionCount(1);
+        $this->assertCount(3, $mock);
+    }
+
+    public function testSubclassMockCountsTheRows(): void
+    {
+        $records = $this->records(33);
+        $mock    = $this->mockResultSet($records, Simple::class);
+
+        $this->assertCount(33, $mock);
+        $this->assertSame($records[32], $mock->getLast());
+    }
+
+    /**
+     * @return list<ModelInterface>
+     */
+    private function records(int $count): array
+    {
+        $records = [];
+        for ($i = 0; $i < $count; $i++) {
+            $records[] = $this->createStub(ModelInterface::class);
+        }
+
+        return $records;
     }
 }

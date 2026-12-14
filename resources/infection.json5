@@ -300,12 +300,6 @@
                 "Phalcon\\Talon\\Database\\Schema\\AbstractSchema::clearMysql",
                 "Phalcon\\Talon\\Database\\Connection::applySearchPath",
                 "Phalcon\\Talon\\Database\\Connection::applyDriverDefaults",
-                // Under the phalcon/phalcon (v6) provider the mocked
-                // Resultset derives count() from the rows property, so seeding
-                // the count property as well is redundant there. It is kept
-                // for the v5 C extension, whose final count() reads it - a
-                // difference this image cannot observe.
-                "Phalcon\\Talon\\Traits\\ResultSetTrait::mockResultSet::49",
                 // parent::setUp()/parent::tearDown() resolve to PHPUnit
                 // TestCase's empty template methods - removal is equivalent.
                 // Line-scoped so Di::reset()/resetConnections() stay mutable.
