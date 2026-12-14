@@ -22,6 +22,7 @@ use Phalcon\Talon\Exceptions\InvalidResultsetClass;
 use Phalcon\Talon\Exceptions\MissingService;
 use Phalcon\Talon\Exceptions\PhalconNotAvailable;
 use Phalcon\Talon\Exceptions\ResponseNotDispatched;
+use Phalcon\Talon\Exceptions\SchemaDialectMismatch;
 use Phalcon\Talon\Exceptions\SchemaFileNotFound;
 use Phalcon\Talon\Exceptions\UnknownDriver;
 use PHPUnit\Framework\TestCase;
@@ -54,6 +55,11 @@ final class ExceptionsTest extends TestCase
         $this->assertSame(
             "The application DI has no 'dispatcher' service",
             (new MissingService('dispatcher'))->getMessage()
+        );
+        $this->assertSame(
+            "Schema manifest 'resources/schema/mysql/manifest.json' is for the 'mysql' dialect, "
+            . "but the connection uses the 'pgsql' dialect",
+            (new SchemaDialectMismatch('resources/schema/mysql/manifest.json', 'mysql', 'pgsql'))->getMessage()
         );
         $this->assertSame(
             "Schema file not found: 'storage/schema.sql'",

@@ -20,6 +20,22 @@ use PHPUnit\Framework\TestCase;
 
 final class DialectTest extends TestCase
 {
+    public function testForDriverMapsEachDriverToItsDialect(): void
+    {
+        $this->assertSame(Dialect::Mysql, Dialect::forDriver('mariadb'));
+        $this->assertSame(Dialect::Mysql, Dialect::forDriver('mysql'));
+        $this->assertSame(Dialect::Pgsql, Dialect::forDriver('pgsql'));
+        $this->assertSame(Dialect::Sqlite, Dialect::forDriver('sqlite'));
+    }
+
+    public function testForDriverThrowsForUnknownDriver(): void
+    {
+        $this->expectException(UnknownDriver::class);
+        $this->expectExceptionMessage("Unknown database driver 'oracle'");
+
+        Dialect::forDriver('oracle');
+    }
+
     public function testFromPdoMapsDriverNames(): void
     {
         $this->assertSame(Dialect::Mysql, Dialect::fromPdo($this->pdoReporting('mysql')));

@@ -20,6 +20,7 @@ use Phalcon\Talon\Database\Schema\SchemaGenerator;
 use Phalcon\Talon\Database\Schema\SchemaManifest;
 use Phalcon\Talon\Database\Schema\SchemaWriter;
 use Phalcon\Talon\Exceptions\SchemaDependencyMissing;
+use Phalcon\Talon\Exceptions\SchemaDialectMismatch;
 use Phalcon\Talon\Exceptions\SchemaManifestNotFound;
 use Phalcon\Talon\Exceptions\SchemaManifestNotLoaded;
 use Phalcon\Talon\Exceptions\SchemaTableNotFound;
@@ -144,6 +145,16 @@ final class ConnectionManifestTest extends TestCase
         $this->assertSame([], $connection->select('zones'));
     }
 
+    public function testLoadSchemaFromTheSchemaRootLoadsTheFolderOfTheDialect(): void
+    {
+        $this->write();
+
+        $connection = $this->connection();
+        $connection->loadSchema($this->root);
+
+        $this->assertTrue($connection->tableExists('widgets'));
+    }
+
     public function testLoadSchemaIsIdempotent(): void
     {
         $connection = $this->connection();
@@ -154,6 +165,28 @@ final class ConnectionManifestTest extends TestCase
         $connection->loadSchema($directory);
 
         $this->assertSame([], $connection->select('widgets'));
+    }
+
+    public function testLoadSchemaRefusesAManifestOfAnotherDialectBeforeAnySqlRuns(): void
+    {
+        $directory = $this->write();
+        $manifest  = $directory . '/' . SchemaManifest::FILE;
+        file_put_contents($manifest, SchemaManifest::encode(Dialect::Pgsql, $this->collector()->definitions()));
+
+        $connection = $this->connection();
+
+        try {
+            $connection->loadSchema($directory);
+            $this->fail('A pgsql manifest loaded into a sqlite connection');
+        } catch (SchemaDialectMismatch $exception) {
+            $this->assertSame(
+                "Schema manifest '" . $manifest . "' is for the 'pgsql' dialect, "
+                . "but the connection uses the 'sqlite' dialect",
+                $exception->getMessage()
+            );
+        }
+
+        $this->assertFalse($connection->tableExists('widgets'));
     }
 
     public function testLoadSchemaRunsPreAndPostSchema(): void
@@ -176,6 +209,31 @@ final class ConnectionManifestTest extends TestCase
 
         $this->assertTrue($connection->tableExists('pre_marker'));
         $this->assertTrue($connection->tableExists('post_marker'));
+    }
+
+    public function testSchemaRootLooksInTheFolderOfTheDialectOfEachDriver(): void
+    {
+        mkdir($this->root, 0777, true);
+
+        $settings = Settings::fromArray(['root' => dirname(__DIR__, 3)]);
+        $missing  = [];
+        foreach (['mariadb', 'mysql', 'pgsql', 'sqlite'] as $driver) {
+            try {
+                (new Connection($settings, $driver))->loadSchema($this->root);
+            } catch (SchemaManifestNotFound $exception) {
+                $missing[$driver] = $exception->getMessage();
+            }
+        }
+
+        $this->assertSame(
+            [
+                'mariadb' => "Schema manifest not found: '" . $this->root . "/mysql/manifest.json'",
+                'mysql'   => "Schema manifest not found: '" . $this->root . "/mysql/manifest.json'",
+                'pgsql'   => "Schema manifest not found: '" . $this->root . "/pgsql/manifest.json'",
+                'sqlite'  => "Schema manifest not found: '" . $this->root . "/sqlite/manifest.json'",
+            ],
+            $missing
+        );
     }
 
     public function testTableExistsReflectsTheDatabase(): void
