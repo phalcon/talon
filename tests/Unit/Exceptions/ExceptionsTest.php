@@ -15,6 +15,7 @@ namespace Phalcon\Talon\Tests\Unit\Exceptions;
 
 use Phalcon\Talon\Contracts\Throwable as TalonThrowable;
 use Phalcon\Talon\Exceptions\Exception;
+use Phalcon\Talon\Exceptions\InternalResultNotAvailable;
 use Phalcon\Talon\Exceptions\InvalidApplication;
 use Phalcon\Talon\Exceptions\InvalidConfiguration;
 use Phalcon\Talon\Exceptions\InvalidResultsetClass;
@@ -34,6 +35,10 @@ final class ExceptionsTest extends TestCase
 
     public function testGranularExceptionMessagesAreExact(): void
     {
+        $this->assertSame(
+            'ArrayResult has no PDOStatement',
+            (new InternalResultNotAvailable())->getMessage()
+        );
         $this->assertSame(
             "appFactory() must return an object with handle(); got 'stdClass'",
             (new InvalidApplication('stdClass'))->getMessage()

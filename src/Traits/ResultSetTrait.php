@@ -15,13 +15,16 @@ namespace Phalcon\Talon\Traits;
 
 use Phalcon\Mvc\Model\Resultset;
 use Phalcon\Mvc\ModelInterface;
+use Phalcon\Talon\Database\ArrayResult;
 use Phalcon\Talon\Exceptions\InvalidResultsetClass;
 use PHPUnit\Framework\MockObject\MockObject;
-use ReflectionProperty;
+use ReflectionMethod;
 
 use function array_key_first;
 use function array_key_last;
 use function array_keys;
+use function array_map;
+use function array_values;
 use function count;
 use function is_a;
 
@@ -44,9 +47,12 @@ trait ResultSetTrait
 
         $mock = $this->createMock($className);
 
-        // count() and seek() are final; they read the protected count/rows properties.
-        (new ReflectionProperty(Resultset::class, 'count'))->setValue($mock, count($dataSet));
-        (new ReflectionProperty(Resultset::class, 'rows'))->setValue($mock, $dataSet);
+        // count() and seek() are final: the public constructor of Resultset
+        // gives them the rows. A subclass constructor has other parameters,
+        // so call the one of Resultset. Resultset reads a row that is not an
+        // array as the end of the result, so each record is a row of one column.
+        $rows = array_map(static fn (mixed $record): array => [$record], array_values($dataSet));
+        (new ReflectionMethod(Resultset::class, '__construct'))->invoke($mock, new ArrayResult($rows));
 
         $cursor = new class () {
             public int $pos = 0;
