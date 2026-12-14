@@ -25,6 +25,7 @@ The documentation is at <https://talon.phalcon.io>.
 
 - PHP `^8.1`
 - Phalcon - either the `ext-phalcon` C extension (`^5`) **or** the `phalcon/phalcon` PHP implementation (`^6`). Talon detects whichever is present.
+- PHPUnit `^10.5`, `^11.5`, `^12.5.1` or `^13.0` (Composer installs it with Talon)
 
 ## Install
 

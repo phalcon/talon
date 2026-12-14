@@ -7,6 +7,7 @@ All notable changes are documented here. The format is based on [Keep a Changelo
 ### Changed
 
 - The README heading and the nav of the documentation site show the talon mark of phalcon/assets from the site copy `docs/public/talon-mark.svg` (`docs-kit tokens`), and `resources/talon-mark.svg` is removed [#61](https://github.com/phalcon/talon/issues/61)
+- Talon requires `phpunit/phpunit` `^10.5 || ^11.5 || ^12.5.1 || ^13.0` (before, PHPUnit was only a development requirement), and CI runs the tests of `AbstractUnitTestCase` on the newest PHPUnit 11, 12 and 13 [#68](https://github.com/phalcon/talon/issues/68)
 
 ### Added
 
@@ -16,6 +17,7 @@ All notable changes are documented here. The format is based on [Keep a Changelo
 
 - `talon schema` stops with an error when `schema_source` or `schema_output` is not set, when `schema_source` is not a directory, or when a file in `schema_source` does not declare its class (for example, with a wrong `schema_namespace`). Before, it wrote empty schema files and exited with code 0. A failed run now writes no files: the schema writer renders all the files of a dialect before it writes the first one. Classes that are not schema definitions, interfaces and traits in `schema_source` are still skipped [#59](https://github.com/phalcon/talon/issues/59)
 - The Redis helpers of `ServicesTrait` use the configured database index (`DATA_REDIS_NAME`, the `index` option of the `redis` service). Before, predis ignored `index`, so the helpers always used database 0. A `database` option in the settings wins over `index` [#65](https://github.com/phalcon/talon/issues/65)
+- `mockWithConstructor()` and `mockWithoutConstructor()` work on PHPUnit 11: with a method in `$overrides`, they threw a `TypeError`. They no longer use internal PHPUnit classes: on PHPUnit 12.5.1 and later they build a test stub with `getStubBuilder()`, on earlier versions a mock object with `getMockBuilder()`. `checkExtensionIsLoaded()` and `checkPhalconAvailable()` skip the test with `markTestSkipped()`, with the same messages [#68](https://github.com/phalcon/talon/issues/68)
 
 ### Removed
 

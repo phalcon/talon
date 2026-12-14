@@ -31,14 +31,14 @@ final class CalculatorTest extends AbstractUnitTestCase
 | `getDirSeparator($dir)` | directory with a trailing separator |
 | `safeDeleteFile($path)` / `safeDeleteDirectory($path)` | delete a file / recursively delete a directory |
 | `assertFileContentsContains($file, $needle)` / `assertFileContentsEqual($file, $contents)` | file-content assertions |
-| `checkExtensionIsLoaded($ext)` | skip the suite if a PHP extension is missing |
-| `checkPhalconAvailable()` | skip the suite if Phalcon is not available |
-| `mockWithConstructor($class, array $ctorArgs = [], array $overrides = [])` | a mock of the class, with its constructor run |
-| `mockWithoutConstructor($class, array $overrides = [])` | a mock of the class, without its constructor |
+| `checkExtensionIsLoaded($ext)` | skip the test if a PHP extension is missing |
+| `checkPhalconAvailable()` | skip the test if Phalcon is not available |
+| `mockWithConstructor($class, array $ctorArgs = [], array $overrides = [])` | a test double of the class, with its constructor run |
+| `mockWithoutConstructor($class, array $overrides = [])` | a test double of the class, without its constructor |
 
 ## Mocks
 
-`mockWithConstructor()` and `mockWithoutConstructor()` build a mock of `$class` and apply `$overrides` to it:
+`mockWithConstructor()` and `mockWithoutConstructor()` build a test double of `$class` and apply `$overrides` to it:
 
 - A key that names a method of the class stubs that method. A `Closure` becomes the method body, any other non-null value becomes the return value, and `null` keeps the type-compatible default of PHPUnit. The methods that are not in `$overrides` keep their real code.
 - Any other key is a property, set through reflection.
@@ -72,3 +72,5 @@ $subject = $this->mockWithConstructor(MockSubject::class, ['custom'], ['boot' =>
 ```
 
 With no method key in `$overrides`, both helpers return an instance of the class itself, not a test double.
+
+The helpers use only the public API of PHPUnit. On PHPUnit 12.5.1 and later, the double is a test stub from `getStubBuilder()`: PHPUnit 12.5 shows a notice for each mock object without expectations, and a stub does not get it. On earlier versions, the double is a mock object from `getMockBuilder()`. To set expectations with `expects()`, build a mock object yourself with `createMock()` or `getMockBuilder()`.
