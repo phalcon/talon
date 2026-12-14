@@ -9,7 +9,9 @@ description: "Each environment variable that Talon reads, with its default and i
 
 | Variable | Default  | Used for |
 |----------|----------|----------|
-| `driver` | `sqlite` | the active DB driver (`sqlite`, `mysql`, `mariadb`, `pgsql`), read by `DatabaseTrait` |
+| `driver` | `sqlite` | the active DB driver (`sqlite`, `mysql`, `mariadb`, `pgsql`): the `driver` setting, which `DatabaseTrait` reads |
+
+`Settings::fromEnv()` reads `driver` one time, when it builds the settings. A test that changes the driver with `putenv()` must give new settings with `Talon::useSettings()`.
 
 ## MariaDB
 

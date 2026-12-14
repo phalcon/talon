@@ -34,11 +34,11 @@ Talon::boot(Settings::fromArray([
 $settings = Settings::fromEnv();
 ```
 
-`fromArray()` requires a non-empty `root`. Any other key, such as `dump_file` or `schema_source`, is kept as it is and read with `get()`. `fromEnv()` reads the `DATA_*` variables (see [Environment Variables](/1.0/environment-variables)) and auto-discovers `root` (see [directory accessors](#directory-accessors)).
+`fromArray()` requires a non-empty `root`. Any other key, such as `driver`, `dump_file` or `schema_source`, is kept as it is and read with `get()`. `fromEnv()` reads the `DATA_*` variables (see [Environment Variables](/1.0/environment-variables)) and auto-discovers `root` (see [directory accessors](#directory-accessors)).
 
 ## The `getSettings()` seam
 
-`DatabaseTrait` resolves configuration through `getSettings()`, which by default returns `Talon::settings()`. To customize it for a subset of tests, override it in a project base class:
+`DatabaseTrait` resolves configuration through `getSettings()`, which by default returns `Talon::settings()`. The driver is `getSettings()->get('driver', 'sqlite')`, so the `driver` key of `fromArray()` sets it. To customize it for a subset of tests, override it in a project base class:
 
 ```php
 abstract class TestCase extends \Phalcon\Talon\PHPUnit\AbstractDatabaseTestCase
@@ -51,6 +51,8 @@ abstract class TestCase extends \Phalcon\Talon\PHPUnit\AbstractDatabaseTestCase
 ```
 
 `ServicesTrait` and `RestTrait` read `Talon::settings()` directly.
+
+`Talon::settings()` builds the settings with `Settings::fromEnv()` the first time a test reads them, and keeps them. To use other settings, the bootstrap must give them with `Talon::boot()` or `Talon::useSettings()` before the first test reads them.
 
 ## Database options & DSN
 

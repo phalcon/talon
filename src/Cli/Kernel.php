@@ -78,12 +78,15 @@ final class Kernel
         }
 
         try {
+            // One settings object for every command.
+            $settings = Talon::settings();
+
             return match ($command) {
-                'run'    => (new RunCommand(SuiteMap::locate(), new ProcessRunner(), $this->stdout))
+                'run'    => (new RunCommand(new SuiteMap($settings->rootPath()), new ProcessRunner(), $this->stdout))
                     ->execute($input),
-                'schema' => (new SchemaCommand(Talon::settings(), $this->stdout))
+                'schema' => (new SchemaCommand($settings, $this->stdout))
                     ->execute($input->arguments()),
-                'suites' => (new SuitesCommand(SuiteMap::locate(), $this->stdout))->execute(),
+                'suites' => (new SuitesCommand(new SuiteMap($settings->rootPath()), $this->stdout))->execute(),
                 default  => $this->unknownCommand($command),
             };
         } catch (Exception $exception) {

@@ -15,7 +15,6 @@ namespace Phalcon\Talon\Cli;
 
 use Phalcon\Talon\Exceptions\InvalidConfiguration;
 use Phalcon\Talon\Exceptions\UnknownSuite;
-use Phalcon\Talon\Settings;
 
 use function array_key_first;
 use function array_keys;
@@ -44,6 +43,9 @@ final class SuiteMap
 
     private string $default = '';
 
+    /** @var array<string, string> */
+    private array $env = [];
+
     /** @var array<string, Suite> */
     private array $suites = [];
 
@@ -60,14 +62,19 @@ final class SuiteMap
         $this->discover();
     }
 
-    public static function locate(): self
-    {
-        return new self(Settings::fromEnv()->rootPath());
-    }
-
     public function defaultSuite(): string
     {
         return $this->default;
+    }
+
+    /**
+     * The global env of talon.php: empty when the suites are discovered.
+     *
+     * @return array<string, string>
+     */
+    public function env(): array
+    {
+        return $this->env;
     }
 
     public function resolve(string $name): Suite
@@ -135,6 +142,7 @@ final class SuiteMap
 
         $globalPhp = $this->stringList($config['php'] ?? [], "'php'");
         $globalEnv = $this->stringMap($config['env'] ?? [], "'env'");
+        $this->env = $globalEnv;
 
         foreach ($entries as $name => $entry) {
             $name = (string) $name;

@@ -21,6 +21,8 @@ use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 use function dirname;
+use function getenv;
+use function putenv;
 
 final class DatabaseTraitTest extends TestCase
 {
@@ -73,15 +75,28 @@ final class DatabaseTraitTest extends TestCase
         $this->assertInDatabase('seeded_users', ['id' => 1]);
     }
 
-    public function testGetDriverReturnsCurrentEnvDriver(): void
+    public function testGetDriverDefaultsToSqlite(): void
     {
+        $this->assertSame('sqlite', $this->getDriver());
+    }
+
+    public function testGetDriverIgnoresTheEnvironmentAfterTheSettingsAreBuilt(): void
+    {
+        $original = getenv('driver');
         putenv('driver=pgsql');
 
         try {
-            $this->assertSame('pgsql', $this->getDriver());
+            $this->assertSame('sqlite', $this->getDriver());
         } finally {
-            putenv('driver');
+            putenv($original === false ? 'driver' : 'driver=' . $original);
         }
+    }
+
+    public function testGetDriverReadsTheDriverSetting(): void
+    {
+        Talon::useSettings(Settings::fromArray(['root' => '/app', 'driver' => 'mysql']));
+
+        $this->assertSame('mysql', $this->getDriver());
     }
 
     public function testPublicApiVisibility(): void

@@ -121,6 +121,15 @@ final class SuiteMapTest extends TestCase
         new SuiteMap($this->fixture('empty'));
     }
 
+    public function testEnvGivesTheGlobalEnvOfTalonPhp(): void
+    {
+        $this->assertSame(
+            ['GLOBAL_ENV' => 'yes', 'SHARED' => 'global'],
+            (new SuiteMap($this->fixture('configured')))->env()
+        );
+        $this->assertSame([], (new SuiteMap($this->fixture('conventional')))->env());
+    }
+
     public function testGlobalEnvMustBeAMapOfStrings(): void
     {
         $this->expectException(InvalidConfiguration::class);
