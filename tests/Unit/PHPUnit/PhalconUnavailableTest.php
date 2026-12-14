@@ -14,13 +14,14 @@ declare(strict_types=1);
 namespace Phalcon\Talon\Tests\Unit\PHPUnit;
 
 use Phalcon\Talon\PHPUnit\AbstractUnitTestCase;
-use PHPUnit\Framework\SkippedTestSuiteError;
+use PHPUnit\Framework\SkippedWithMessageException;
 
 final class PhalconUnavailableTest extends AbstractUnitTestCase
 {
-    public function testCheckPhalconAvailableThrowsWhenAbsent(): void
+    public function testCheckPhalconAvailableSkipsWhenAbsent(): void
     {
-        $this->expectException(SkippedTestSuiteError::class);
+        $this->expectException(SkippedWithMessageException::class);
+        $this->expectExceptionMessage('Phalcon is not available (ext-phalcon or phalcon/phalcon). Skipping test');
 
         $this->checkPhalconAvailable();
     }
