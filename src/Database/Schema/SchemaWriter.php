@@ -19,7 +19,6 @@ use Phalcon\Talon\Exceptions\SchemaTableDuplicate;
 use function file_put_contents;
 use function is_dir;
 use function mkdir;
-use function rtrim;
 
 use const DIRECTORY_SEPARATOR;
 
@@ -69,7 +68,7 @@ final class SchemaWriter
         $files[SchemaManifest::FILE]        = SchemaManifest::encode($dialect, $present);
         $files[SchemaManifest::POST_SCHEMA] = $this->generator->postSchema($dialect);
 
-        $directory = rtrim($directory, '/') . DIRECTORY_SEPARATOR . $dialect->value;
+        $directory = SchemaManifest::directoryFor($directory, $dialect);
         if (!is_dir($directory)) {
             mkdir($directory, 0777, true);
         }

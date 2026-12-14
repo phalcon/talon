@@ -84,7 +84,7 @@ final class Kernel
             return match ($command) {
                 'run'    => (new RunCommand(new SuiteMap($settings->rootPath()), new ProcessRunner(), $this->stdout))
                     ->execute($input),
-                'schema' => (new SchemaCommand($settings, $this->stdout))
+                'schema' => (new SchemaCommand($settings, $this->stdout, (new SuiteMap($settings->rootPath()))->env()))
                     ->execute($input->arguments()),
                 'suites' => (new SuitesCommand(new SuiteMap($settings->rootPath()), $this->stdout))->execute(),
                 default  => $this->unknownCommand($command),

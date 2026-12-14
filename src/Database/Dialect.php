@@ -28,6 +28,19 @@ enum Dialect: string
     case Sqlite = 'sqlite';
 
     /**
+     * The dialect of a configured driver name: MariaDB uses the MySQL dialect.
+     */
+    public static function forDriver(string $driver): self
+    {
+        return match ($driver) {
+            'mariadb', 'mysql' => self::Mysql,
+            'pgsql'            => self::Pgsql,
+            'sqlite'           => self::Sqlite,
+            default            => throw new UnknownDriver($driver),
+        };
+    }
+
+    /**
      * MariaDB connects through pdo_mysql, so PDO reports 'mysql' for it. That
      * is correct here - the SQL dialect is the same. Use the configured driver
      * name when a test needs to tell the two servers apart.

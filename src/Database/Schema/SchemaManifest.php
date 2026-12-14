@@ -50,10 +50,20 @@ final class SchemaManifest
      */
     private function __construct(
         private readonly string $directory,
+        private readonly string $dialect,
         private readonly array $tables,
         private readonly array $files,
         private readonly array $dependencies,
     ) {
+    }
+
+    /**
+     * The one place that knows the layout: each dialect in its own folder
+     * under the schema root. The writer and the loader both use it.
+     */
+    public static function directoryFor(string $root, Dialect $dialect): string
+    {
+        return rtrim($root, '/') . DIRECTORY_SEPARATOR . $dialect->value;
     }
 
     /**
@@ -94,6 +104,9 @@ final class SchemaManifest
         $rows    = is_array($decoded) && is_array($decoded['tables'] ?? null)
             ? $decoded['tables']
             : [];
+        $dialect = is_array($decoded) && is_string($decoded['dialect'] ?? null)
+            ? $decoded['dialect']
+            : '';
 
         $tables       = [];
         $files        = [];
@@ -113,7 +126,7 @@ final class SchemaManifest
             $dependencies[$table] = self::stringList($row['dependencies'] ?? null);
         }
 
-        return new self($directory, $tables, $files, $dependencies);
+        return new self($directory, $dialect, $tables, $files, $dependencies);
     }
 
     /**
@@ -142,6 +155,14 @@ final class SchemaManifest
     public function getDependencies(string $table): array
     {
         return $this->dependencies[$table] ?? throw new SchemaTableNotFound($table);
+    }
+
+    /**
+     * The dialect that manifest.json records: empty when it records none.
+     */
+    public function getDialect(): string
+    {
+        return $this->dialect;
     }
 
     public function getFile(string $table): string

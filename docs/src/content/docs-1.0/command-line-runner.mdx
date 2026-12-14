@@ -53,6 +53,8 @@ Per-suite keys:
 | `env`    | No       | Extra environment variables, merged over global `env` |
 | `args`   | No       | Default PHPUnit arguments for the suite               |
 
+`talon schema` also reads the global `env` of `talon.php`, for the `schema_*` settings. A value there wins over the environment, the same as for `talon run`.
+
 ## Forwarding arguments to PHPUnit
 
 Options are forwarded to PHPUnit starting at the first option Talon does not recognize itself. Everything after `--` is always forwarded verbatim:

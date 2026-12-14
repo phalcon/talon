@@ -16,12 +16,13 @@ try {
 | Exception | Thrown when |
 |-----------|-------------|
 | `InvalidConfiguration` | a required `Settings` key is missing/invalid, or `talon.php` is invalid |
-| `UnknownDriver` | a DB driver other than mariadb/mysql/pgsql/sqlite is requested, or `talon schema` is given a dialect other than mysql/pgsql/sqlite |
+| `UnknownDriver` | a DB driver other than mariadb/mysql/pgsql/sqlite is requested, also as an argument of `talon schema` |
 | `UnknownSuite` | `talon run` is given a suite name that is not mapped |
 | `SchemaFileNotFound` | a configured schema dump file or artifact does not exist |
 | `SchemaClassNotFound` | `schema_pre`/`schema_post` names a class that cannot be loaded |
 | `SchemaConnectionMissing` | a fixture's `create()`/`drop()` runs with no PDO attached |
 | `SchemaManifestNotFound` | a schema directory has no `manifest.json` |
+| `SchemaDialectMismatch` | the `manifest.json` of a schema directory records a dialect that is not the dialect of the driver |
 | `SchemaManifestNotLoaded` | `addTable()` is called before any manifest was loaded |
 | `SchemaTableNotFound` | `addTable()` names a table absent from the loaded manifest |
 | `SchemaTableDuplicate` | two schema fixtures declare the same table for one dialect |

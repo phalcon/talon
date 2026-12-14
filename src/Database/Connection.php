@@ -18,6 +18,7 @@ use Phalcon\Talon\Contracts\Connection as ConnectionContract;
 use Phalcon\Talon\Contracts\Settings;
 use Phalcon\Talon\Database\Schema\SchemaManifest;
 use Phalcon\Talon\Exceptions\SchemaDependencyMissing;
+use Phalcon\Talon\Exceptions\SchemaDialectMismatch;
 use Phalcon\Talon\Exceptions\SchemaFileNotFound;
 use Phalcon\Talon\Exceptions\SchemaManifestNotLoaded;
 
@@ -28,7 +29,10 @@ use function file_exists;
 use function file_get_contents;
 use function implode;
 use function is_dir;
+use function is_file;
 use function is_string;
+
+use const DIRECTORY_SEPARATOR;
 
 final class Connection implements ConnectionContract
 {
@@ -248,7 +252,21 @@ final class Connection implements ConnectionContract
 
     private function loadManifest(string $directory): void
     {
+        // A folder without manifest.json is the schema root: load the folder
+        // of the dialect of the driver.
+        $dialect = Dialect::forDriver($this->driver);
+        if (!is_file($directory . DIRECTORY_SEPARATOR . SchemaManifest::FILE)) {
+            $directory = SchemaManifest::directoryFor($directory, $dialect);
+        }
+
         $manifest = SchemaManifest::fromDirectory($directory);
+        if ($manifest->getDialect() !== $dialect->value) {
+            throw new SchemaDialectMismatch(
+                $directory . DIRECTORY_SEPARATOR . SchemaManifest::FILE,
+                $manifest->getDialect(),
+                $dialect->value
+            );
+        }
 
         $this->executeFile($manifest->getPreSchemaFile());
         foreach ($manifest->getTables() as $table) {

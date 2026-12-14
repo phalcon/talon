@@ -61,6 +61,12 @@ final class SchemaManifestTest extends TestCase
         parent::tearDown();
     }
 
+    public function testDirectoryForPutsEachDialectInItsOwnFolderUnderTheRoot(): void
+    {
+        $this->assertSame('/app/schema/mysql', SchemaManifest::directoryFor('/app/schema', Dialect::Mysql));
+        $this->assertSame('/app/schema/pgsql', SchemaManifest::directoryFor('/app/schema/', Dialect::Pgsql));
+    }
+
     public function testEncodeRecordsOrderDependenciesAndFiles(): void
     {
         $json = SchemaManifest::encode(Dialect::Sqlite, $this->definitions());
@@ -129,6 +135,11 @@ final class SchemaManifestTest extends TestCase
         $this->assertSame($this->directory . '/zones.sql', $manifest->getFile('zones'));
     }
 
+    public function testFromDirectoryReadsTheRecordedDialect(): void
+    {
+        $this->assertSame('sqlite', $this->write()->getDialect());
+    }
+
     public function testMalformedRowsAndDependenciesAreIgnored(): void
     {
         file_put_contents(
@@ -153,6 +164,13 @@ final class SchemaManifestTest extends TestCase
         // Every string dependency survives; the non-string one is dropped
         // without disturbing the ones around it.
         $this->assertSame(['widgets', 'albums'], $manifest->getDependencies('zones'));
+    }
+
+    public function testManifestWithoutADialectRecordsNone(): void
+    {
+        file_put_contents($this->directory . '/' . SchemaManifest::FILE, '{"tables":[]}');
+
+        $this->assertSame('', SchemaManifest::fromDirectory($this->directory)->getDialect());
     }
 
     public function testManifestWithoutATablesKeyReadsAsEmpty(): void

@@ -107,6 +107,20 @@ final class KernelTest extends TestCase
         );
     }
 
+    public function testSchemaReadsTheEnvOfTalonPhp(): void
+    {
+        $root = dirname(__DIR__, 2) . '/Fakes/Cli/schema-env';
+        $this->useRoot($root);
+
+        $code = $this->kernel()->handle(['talon', 'schema', 'sqlite']);
+
+        $this->assertSame(1, $code);
+        $this->assertSame(
+            'talon: Invalid configuration: schema_source is not a directory: ' . $root . '/missing' . PHP_EOL,
+            $this->stream($this->stderr)
+        );
+    }
+
     public function testSchemaRendersACleanErrorForAnUnknownDriver(): void
     {
         $code = $this->kernel()->handle(['talon', 'schema', 'oracle']);

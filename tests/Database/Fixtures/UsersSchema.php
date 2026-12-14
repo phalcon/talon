@@ -17,8 +17,8 @@ use Phalcon\Talon\Database\Schema\AbstractSchema;
 
 /**
  * The one table Talon's own database suites need. `talon schema` renders it
- * into resources/schema/*.sql, which every phpunit.<driver>.xml then points
- * `dump_file` at.
+ * into resources/schema/<dialect>, and every phpunit.<driver>.xml points
+ * `dump_file` at resources/schema.
  */
 final class UsersSchema extends AbstractSchema
 {

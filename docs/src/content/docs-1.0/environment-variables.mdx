@@ -90,7 +90,7 @@ These apply to every driver:
 
 | Variable           | Default | Used for |
 |--------------------|---------|----------|
-| `dump_file`        | empty   | schema artifact, auto-loaded the first time a connection is built for a driver - a dialect directory (`resources/schema/mysql`) or a flat `.sql` file |
+| `dump_file`        | empty   | schema artifact, auto-loaded the first time a connection is built for a driver - the schema root (`resources/schema`: the loader uses `<root>/<dialect of the driver>`), a dialect directory (`resources/schema/mysql`) or a flat `.sql` file |
 | `initial_queries`  | empty   | SQL run immediately after connecting (after the driver defaults: the PostgreSQL search path, the SQLite WAL mode), before the schema loads |
 | `schema_source`    | empty   | directory holding the schema fixture classes, relative to the project root |
 | `schema_namespace` | empty   | namespace prefix for those classes |

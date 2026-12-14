@@ -34,7 +34,7 @@ Talon::boot(Settings::fromArray([
 $settings = Settings::fromEnv();
 ```
 
-`fromArray()` requires a non-empty `root`. Any other key, such as `driver`, `dump_file` or `schema_source`, is kept as it is and read with `get()`. `fromEnv()` reads the `DATA_*` variables (see [Environment Variables](/1.0/environment-variables)) and auto-discovers `root` (see [directory accessors](#directory-accessors)).
+`fromArray()` requires a non-empty `root`. Any other key, such as `driver`, `dump_file` or `schema_source`, is kept as it is and read with `get()`. `dump_file` names the schema root (the loader uses the folder of the dialect of the driver), one dialect folder, or a flat `.sql` file (see [Loading a schema](/1.0/schema-fixtures#loading-a-schema)). `fromEnv()` reads the `DATA_*` variables (see [Environment Variables](/1.0/environment-variables)) and auto-discovers `root` (see [directory accessors](#directory-accessors)).
 
 ## The `getSettings()` seam
 
