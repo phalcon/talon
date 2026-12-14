@@ -254,6 +254,19 @@ final class SettingsTest extends TestCase
         $this->assertFileExists($settings->rootPath('composer.json'));
     }
 
+    public function testFromEnvDriverDefaultsToSqlite(): void
+    {
+        $original = getenv('driver');
+
+        try {
+            putenv('driver');
+
+            $this->assertSame('sqlite', Settings::fromEnv(['root' => '/app'])->get('driver'));
+        } finally {
+            putenv($original === false ? 'driver' : 'driver=' . $original);
+        }
+    }
+
     public function testFromEnvFallsBackToEnvSuperglobal(): void
     {
         $originalGetenv = getenv('DATA_MYSQL_NAME');
@@ -338,6 +351,11 @@ final class SettingsTest extends TestCase
             ['hosts' => ['10.0.0.1:6379', '10.0.0.2:6379'], 'auth' => 'secret'],
             $settings->getServiceOptions('redisCluster')
         );
+    }
+
+    public function testFromEnvReadsTheDriver(): void
+    {
+        $this->assertSame('mysql', Settings::fromEnv(['root' => '/app', 'driver' => 'mysql'])->get('driver'));
     }
 
     public function testFromEnvRedisClusterHostsEmptyWhenUnset(): void

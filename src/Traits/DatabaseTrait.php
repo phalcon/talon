@@ -19,7 +19,6 @@ use Phalcon\Talon\Database\Connection;
 use Phalcon\Talon\Database\Dialect;
 use Phalcon\Talon\Talon;
 
-use function getenv;
 use function is_string;
 
 /**
@@ -112,8 +111,8 @@ trait DatabaseTrait
 
     private function databaseDriver(): string
     {
-        $driver = getenv('driver');
+        $driver = $this->getSettings()->get('driver', 'sqlite');
 
-        return $driver !== false ? $driver : 'sqlite';
+        return is_string($driver) ? $driver : 'sqlite';
     }
 }
