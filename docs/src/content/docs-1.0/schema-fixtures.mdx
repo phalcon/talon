@@ -111,15 +111,18 @@ Two interfaces split the two lifetimes a fixture has. `AbstractSchema` implement
 ## Generating the artifacts
 
 ```bash
-vendor/bin/talon schema         # every dialect
-vendor/bin/talon schema mysql   # one dialect
+vendor/bin/talon schema           # every dialect
+vendor/bin/talon schema mysql     # one dialect
+vendor/bin/talon schema mariadb   # a driver name writes the folder of its dialect: mysql
 ```
 
-The command is driven by the five `schema_*` settings (see [Schema and connection](/1.0/environment-variables#schema-and-connection)). `vendor/bin/talon schema` reads them only from the environment variables of its own process, not from a PHPUnit configuration file or the PHPUnit bootstrap file.
+The arguments are driver names. `mariadb` uses the MySQL dialect, so `talon schema mariadb` writes the `mysql` folder.
+
+The command is driven by the five `schema_*` settings (see [Schema and connection](/1.0/environment-variables#schema-and-connection)). `vendor/bin/talon schema` reads them from the environment variables of its own process and from the global `env` of `talon.php` (see [Suite discovery](/1.0/command-line-runner#suite-discovery)). A value in `talon.php` wins over the environment, the same as for `talon run`. The command does not read a PHPUnit configuration file or the PHPUnit bootstrap file.
 
 `schema_pre` and `schema_post` are ordinary `AbstractSchema` subclasses with an empty `$table`. Use them for statements that belong to the load as a whole, such as `SET FOREIGN_KEY_CHECKS=0` on MySQL or `CREATE SCHEMA IF NOT EXISTS` on PostgreSQL.
 
-Each dialect is written to its own directory:
+Each dialect is written to its own directory, `<schema_output>/<dialect>`. In the example below, `schema_output` is `schema`:
 
 ```text
 schema/mysql/_preSchema.sql     always written, even when empty: session setup
@@ -134,13 +137,17 @@ File names follow your table names verbatim, so casing is mixed and a schema-qua
 
 ## Loading a schema
 
-Point `dump_file` at the dialect directory. `AbstractDatabaseTestCase` loads it on the first connection, in this order: `_preSchema.sql`, the manifest's tables, `_postSchema.sql`.
+Point `dump_file` at the schema root, the `schema_output` folder of `talon schema`. All the `phpunit.<driver>.xml` files can use the same value:
 
 ```xml
-<env name="dump_file" value="resources/schema/mysql"/>
+<env name="dump_file" value="resources/schema"/>
 ```
 
-`Connection::loadSchema()` also accepts a single flat `.sql` file, so a project can move to the directory format on its own schedule. `SchemaGenerator::generate()` renders that flat form if you need it.
+A folder with no `manifest.json` is a schema root. The loader loads the folder of the dialect of the driver: `<root>/mysql` for the drivers `mysql` and `mariadb`, `<root>/pgsql` for `pgsql`, and `<root>/sqlite` for `sqlite`. `AbstractDatabaseTestCase` loads it on the first connection, in this order: `_preSchema.sql`, the manifest's tables, `_postSchema.sql`.
+
+`dump_file` can also name one dialect folder (a folder with `manifest.json`, such as `resources/schema/mysql`). `Connection::loadSchema()` also accepts a single flat `.sql` file, so a project can move to the directory format on its own schedule. `SchemaGenerator::generate()` renders that flat form if you need it.
+
+Before any SQL runs, the loader compares the `dialect` that `manifest.json` records with the dialect of the driver. When they are not the same, for example a `mysql` folder for a `pgsql` connection, it throws `Exceptions\SchemaDialectMismatch`.
 
 ## Rebuilding one table
 
