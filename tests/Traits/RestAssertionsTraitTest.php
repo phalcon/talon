@@ -15,6 +15,7 @@ namespace Phalcon\Talon\Tests\Traits;
 
 use Phalcon\Talon\PHPUnit\AbstractRestTestCase;
 use PHPUnit\Framework\AssertionFailedError;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -313,9 +314,8 @@ final class RestAssertionsTraitTest extends AbstractRestTestCase
      * The range assertions are two comparisons against literal bounds, so each
      * bound must be pinned from both sides - a test that only uses a mid-range
      * code cannot tell 400..499 from 401..498.
-     *
-     * @dataProvider providerRangeBoundaries
      */
+    #[DataProvider('providerRangeBoundaries')]
     public function testRangeAssertionBoundaries(
         int $code,
         string $method,

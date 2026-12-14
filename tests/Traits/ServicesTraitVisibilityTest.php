@@ -54,10 +54,12 @@ final class ServicesTraitVisibilityTest extends TestCase
 
         $this->memcachedClient = new StubMemcachedClient();
         $this->redisClient     = new StubRedisClient();
-        $this->host            = new ServicesTraitStubHost(
-            $this->memcachedClient,
-            $this->redisClient
-        );
+
+        // The constructor of TestCase is final from PHPUnit 12, so the host
+        // keeps it and gets the stub clients after it is built.
+        $this->host                  = new ServicesTraitStubHost('servicesTraitHost');
+        $this->host->memcachedClient = $this->memcachedClient;
+        $this->host->redisClient     = $this->redisClient;
     }
 
     protected function tearDown(): void

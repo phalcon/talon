@@ -25,9 +25,4 @@ use PHPUnit\Framework\TestCase;
 class ServicesTraitHost extends TestCase
 {
     use ServicesTrait;
-
-    public function __construct()
-    {
-        parent::__construct('servicesTraitHost');
-    }
 }

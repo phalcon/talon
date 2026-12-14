@@ -17,6 +17,7 @@ use Closure;
 use Phalcon\Talon\Exceptions\ResponseNotDispatched;
 use Phalcon\Talon\PHPUnit\AbstractUnitTestCase;
 use Phalcon\Talon\Traits\RestTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -115,9 +116,8 @@ final class RestTraitTest extends AbstractUnitTestCase
      * GET/HEAD/OPTIONS/DELETE put their params in the query string; every other
      * verb puts them in the body. Asserting the query proves each verb is in
      * the bodyless set - a body-carrying verb would leave the URL bare.
-     *
-     * @dataProvider providerBodylessVerbs
      */
+    #[DataProvider('providerBodylessVerbs')]
     public function testBodylessVerbsSendParamsAsQuery(string $method): void
     {
         $this->send($method, '/companies', ['page' => 2]);
