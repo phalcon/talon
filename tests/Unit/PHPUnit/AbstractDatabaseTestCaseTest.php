@@ -24,8 +24,9 @@ final class AbstractDatabaseTestCaseTest extends AbstractDatabaseTestCase
         parent::setUp();
 
         Talon::useSettings(Settings::fromArray([
-            'root' => '/app',
-            'db'   => ['sqlite' => ['dbname' => ':memory:']],
+            'root'   => '/app',
+            'db'     => ['sqlite' => ['dbname' => ':memory:']],
+            'driver' => 'sqlite',
         ]));
         self::resetConnections();
 

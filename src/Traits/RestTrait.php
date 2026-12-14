@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Phalcon\Talon\Traits;
 
+use Phalcon\Talon\Exceptions\InvalidConfiguration;
 use Phalcon\Talon\Exceptions\ResponseNotDispatched;
 use Phalcon\Talon\Talon;
 use Symfony\Component\BrowserKit\AbstractBrowser;
@@ -230,8 +231,11 @@ trait RestTrait
         }
 
         $url = Talon::settings()->get('rest_url');
+        if (!is_string($url) || '' === $url) {
+            throw new InvalidConfiguration("the 'rest_url' setting is required and must be a non-empty string");
+        }
 
-        return is_string($url) && '' !== $url ? $url : 'http://127.0.0.1:8080';
+        return $url;
     }
 
     protected function restBrowser(): AbstractBrowser
