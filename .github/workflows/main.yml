@@ -242,6 +242,19 @@ jobs:
       - name: Tests with coverage
         run: composer test-coverage
 
+      # The mock helpers use the stub builder only on PHPUnit 12.5.1 and later,
+      # so a second report adds the coverage of that path. octocov and
+      # SonarQube merge the two reports.
+      - name: Mock helper coverage on PHPUnit 12.5
+        run: |
+          composer config --unset platform.php
+          composer remove --dev phpunit/phpcov --no-update
+          composer require "phpunit/phpunit:^12.5.1" --no-update
+          composer update --prefer-dist --no-interaction --no-progress
+          vendor/bin/phpunit --no-configuration --bootstrap tests/bootstrap.php \
+            --coverage-filter src/PHPUnit --coverage-clover tests/_output/coverage-phpunit12.xml \
+            tests/Unit/PHPUnit/AbstractUnitTestCaseTest.php
+
       # Mutation testing is not run here: infection pulls thecodingmachine/safe
       # at dev-master, which autoloads 80 files eagerly on every request and
       # emits deprecations on PHP 8.5. The package is out of composer.json until
@@ -259,7 +272,7 @@ jobs:
             -Dsonar.sources=src
             -Dsonar.tests=tests
             -Dsonar.exclusions=resources/**
-            -Dsonar.php.coverage.reportPaths=tests/_output/coverage.xml
+            -Dsonar.php.coverage.reportPaths=tests/_output/coverage.xml,tests/_output/coverage-phpunit12.xml
 
       - name: octocov
         uses: k1LoW/octocov-action@a167dc0dee441b7ffc45e1b862ab55ec0d87f278 # v1.5.2

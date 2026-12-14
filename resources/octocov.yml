@@ -19,6 +19,7 @@
 coverage:
   paths:
     - ../tests/_output/coverage.xml
+    - ../tests/_output/coverage-phpunit12.xml
   acceptable: "current >= 100.0%"
   badge:
     path: ../tests/_output/coverage.svg
