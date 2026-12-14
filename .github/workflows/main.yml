@@ -126,6 +126,51 @@ jobs:
           composer cs
           composer cs-fixer
 
+  phpunit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: '8.2'
+            phpunit: '^11.5'
+            flags: ''
+          - php: '8.3'
+            phpunit: '^12.5.1'
+            flags: '--fail-on-phpunit-notice'
+          - php: '8.4'
+            phpunit: '^13.0'
+            flags: '--fail-on-phpunit-notice'
+    name: PHPUnit ${{ matrix.phpunit }} / PHP ${{ matrix.php }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_mysql, pdo_pgsql, pdo_sqlite, sqlite3, intl, zip
+          coverage: none
+
+      # The lock file has PHPUnit 10.5 for PHP 8.1. This job installs the newest
+      # release of another supported PHPUnit major. phpunit/phpcov 9 supports
+      # only PHPUnit 10, so the job removes it.
+      - name: Install dependencies with PHPUnit ${{ matrix.phpunit }}
+        run: |
+          composer config --unset platform.php
+          composer remove --dev phpunit/phpcov --no-update
+          composer require "phpunit/phpunit:${{ matrix.phpunit }}" --no-update
+          composer update --prefer-dist --no-interaction --no-progress
+
+      - name: Mock helpers and skip checks
+        run: >-
+          vendor/bin/phpunit --no-configuration --bootstrap tests/bootstrap.php
+          --fail-on-warning --fail-on-deprecation ${{ matrix.flags }}
+          tests/Unit/PHPUnit/AbstractUnitTestCaseTest.php
+          tests/Unit/PHPUnit/PhalconUnavailableTest.php
+
   sonarqube:
     name: Coverage & SonarQube
     runs-on: ubuntu-latest
