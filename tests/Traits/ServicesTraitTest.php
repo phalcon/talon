@@ -17,7 +17,9 @@ use Phalcon\Talon\Settings;
 use Phalcon\Talon\Talon;
 use Phalcon\Talon\Traits\ServicesTrait;
 use PHPUnit\Framework\TestCase;
+use Predis\Client as RedisClient;
 
+use function dirname;
 use function uniqid;
 
 final class ServicesTraitTest extends TestCase
@@ -58,6 +60,33 @@ final class ServicesTraitTest extends TestCase
         $this->assertSame('value', $this->getMemcachedKey($key));
     }
 
+    public function testRedisHelpersUseDatabaseZeroWithoutAnIndex(): void
+    {
+        $options = Settings::fromEnv()->getServiceOptions('redis');
+        Talon::useSettings(
+            Settings::fromArray([
+                'root'     => dirname(__DIR__, 2),
+                'services' => ['redis' => ['host' => $options['host'] ?? null, 'port' => $options['port'] ?? null]],
+            ])
+        );
+
+        $key = 'talon:database:' . uniqid();
+        $this->setRedisKey($key, 'value');
+
+        $this->assertSame('value', $this->redisDatabase(0)->get($key));
+    }
+
+    public function testRedisHelpersUseTheConfiguredDatabase(): void
+    {
+        Talon::useSettings(Settings::fromEnv(['DATA_REDIS_NAME' => '1']));
+
+        $key = 'talon:database:' . uniqid();
+        $this->setRedisKey($key, 'value');
+
+        $this->assertSame('value', $this->redisDatabase(1)->get($key));
+        $this->assertNull($this->redisDatabase(0)->get($key));
+    }
+
     public function testRedisRoundTrip(): void
     {
         $key = 'talon:test:' . uniqid();
@@ -73,5 +102,16 @@ final class ServicesTraitTest extends TestCase
         $this->sendRedisCommand('set', $key, 'sent');
 
         $this->assertSame('sent', $this->sendRedisCommand('get', $key));
+    }
+
+    private function redisDatabase(int $database): RedisClient
+    {
+        $options = Talon::settings()->getServiceOptions('redis');
+
+        return new RedisClient([
+            'host'     => $options['host'] ?? null,
+            'port'     => $options['port'] ?? null,
+            'database' => $database,
+        ]);
     }
 }

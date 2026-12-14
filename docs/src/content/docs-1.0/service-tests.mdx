@@ -23,6 +23,8 @@ final class CacheTest extends AbstractServicesTestCase
 
 Redis: `getRedisKey`, `setRedisKey`, `hasRedisKey`, `doesNotHaveRedisKey`, `sendRedisCommand`. Memcached: `getMemcachedKey`, `setMemcachedKey`, `hasMemcachedKey`, `doesNotHaveMemcachedKey`, `clearMemcached`.
 
+The Redis helpers use the `redis` service of the [settings](/1.0/configuration): `host`, `port` and the database `index` (`DATA_REDIS_HOST`, `DATA_REDIS_PORT` and `DATA_REDIS_NAME`, see [Environment Variables](/1.0/environment-variables)). The settings use the option names of the Phalcon Redis adapter, so Talon gives `index` to predis as its `database` parameter. A `database` option in the settings wins over `index`. Talon gives all the other options to predis as they are.
+
 Service tests are **skipped automatically** when the backend (Redis or Memcached) is unreachable, so the suite stays green on a host without those services. They are also skipped when the client is not installed: Talon suggests, and does not require, the `predis/predis` package (Redis) and the `memcached` extension (Memcached).
 
 `ServicesTrait` provides helpers for Redis and Memcached only. The `redisCluster` and `beanstalk` options are read and exposed through `Settings::getServiceOptions()` for a project to consume, but Talon ships no assertions for them.
