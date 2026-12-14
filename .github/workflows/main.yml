@@ -164,12 +164,8 @@ jobs:
           composer require "phpunit/phpunit:${{ matrix.phpunit }}" --no-update
           composer update --prefer-dist --no-interaction --no-progress
 
-      - name: Mock helpers and skip checks
-        run: >-
-          vendor/bin/phpunit --no-configuration --bootstrap tests/bootstrap.php
-          --fail-on-warning --fail-on-deprecation ${{ matrix.flags }}
-          tests/Unit/PHPUnit/AbstractUnitTestCaseTest.php
-          tests/Unit/PHPUnit/PhalconUnavailableTest.php
+      - name: Unit suite
+        run: vendor/bin/phpunit --configuration resources/phpunit.xml.dist ${{ matrix.flags }}
 
   sonarqube:
     name: Coverage & SonarQube
