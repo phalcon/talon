@@ -116,7 +116,7 @@ jobs:
         run: composer test
 
       - name: Database drivers
-        run: php bin/talon run mysql pgsql mariadb
+        run: php bin/talon run mysql pgsql mariadb sqlite
 
       # Runtime-independent: run once on a single (v5) cell rather than all ten.
       - name: Static analysis, coding standard, layout
