@@ -83,6 +83,10 @@ export default [
         "link": "/2.0/exceptions"
       },
       {
+        "label": "Upgrade",
+        "link": "/2.0/upgrade"
+      },
+      {
         "label": "Changelog",
         "link": "/2.0/changelog"
       }
