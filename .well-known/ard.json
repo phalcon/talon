@@ -1,0 +1,30 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "Phalcon Talon",
+    "identifier": "https://talon.phalcon.io/",
+    "documentationUrl": "https://talon.phalcon.io/"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:talon.phalcon.io:docs:index",
+      "displayName": "Phalcon Talon documentation index",
+      "type": "text/plain",
+      "url": "https://talon.phalcon.io/llms.txt",
+      "representativeQueries": [
+        "Find the Phalcon Talon documentation",
+        "List topics covered by Phalcon Talon"
+      ]
+    },
+    {
+      "identifier": "urn:air:talon.phalcon.io:docs:home",
+      "displayName": "Phalcon Talon overview",
+      "type": "text/markdown",
+      "url": "https://talon.phalcon.io/index.md",
+      "representativeQueries": [
+        "Get started with Phalcon Talon",
+        "Read an overview of Phalcon Talon"
+      ]
+    }
+  ]
+}
