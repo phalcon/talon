@@ -22,6 +22,7 @@ All notable changes are documented here. The format is based on [Keep a Changelo
 - `Phalcon\Talon\Database\ArrayResult`: a `Phalcon\Db\ResultInterface` over an array of rows, with no database. `getInternalResult()` throws the new `InternalResultNotAvailable`, because no PDO statement exists [#66](https://github.com/phalcon/talon/issues/66)
 - The schema root: `dump_file` can name the `schema_output` folder of `talon schema`. A folder with no `manifest.json` loads `<root>/<dialect of the driver>` (`mysql` for the drivers `mysql` and `mariadb`). A dialect folder and a flat `.sql` file load as before. `Dialect::forDriver()` and `SchemaManifest::directoryFor()` hold the layout for the writer and the loader, and the `phpunit.<driver>.xml` files of talon use `dump_file=resources/schema` [#64](https://github.com/phalcon/talon/issues/64)
 - `Exceptions\SchemaDialectMismatch`: before any SQL runs, the loader compares the `dialect` that `manifest.json` records with the dialect of the driver, and throws when they are not the same (also when the manifest records no dialect) [#64](https://github.com/phalcon/talon/issues/64)
+- The documentation site has the version 2.0, the text of this release, with the page Upgrade (from 1.x to 2.0). `/` and `/latest/` lead to 2.0. The version 1.0 has the text of 1.0.x again, with a banner that links to 2.0 [#85](https://github.com/phalcon/talon/issues/85)
 
 ### Fixed
 

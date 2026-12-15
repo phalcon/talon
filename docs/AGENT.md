@@ -33,8 +33,8 @@
     link to the documentation of the Phalcon framework goes to
     `https://docs.phalcon.io/latest/<page>`.
 - For this site:
-  - The facts of a page agree with the code of `src/` on `master`. A change of
-    the public API changes its page in the same pull request.
+  - The facts of a page of the newest version (2.0) agree with the code of `src/` on `master`. A change of the public API changes its page in the same pull request.
+  - The pages of 1.0 agree with the tag `v1.0.5`. A change of the code does not change them.
   - The Phalcon documentation links to `/latest/schema-fixtures` and to
     `/latest/command-line-runner#suite-discovery`: keep these pages and the
     heading "Suite discovery", or change those links too.

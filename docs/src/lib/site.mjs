@@ -38,7 +38,7 @@ export const CARD = {
 };
 
 /** The stable releases, newest first. The first one is where `/` and `/latest/` lead. */
-export const STABLE_VERSIONS = ["1.0"];
+export const STABLE_VERSIONS = ["2.0"];
 
 /** Versions that are published but not stable yet, with their tag. */
 export const PRERELEASES = {};

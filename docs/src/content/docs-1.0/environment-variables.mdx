@@ -9,9 +9,7 @@ description: "Each environment variable that Talon reads, with its default and i
 
 | Variable | Default  | Used for |
 |----------|----------|----------|
-| `driver` | `sqlite` | the active DB driver (`sqlite`, `mysql`, `mariadb`, `pgsql`): the `driver` setting, which `DatabaseTrait` reads |
-
-`Settings::fromEnv()` reads `driver` one time, when it builds the settings. A test that changes the driver with `putenv()` must give new settings with `Talon::useSettings()`.
+| `driver` | `sqlite` | the active DB driver (`sqlite`, `mysql`, `mariadb`, `pgsql`), read by `DatabaseTrait` |
 
 ## MariaDB
 
@@ -90,7 +88,7 @@ These apply to every driver:
 
 | Variable           | Default | Used for |
 |--------------------|---------|----------|
-| `dump_file`        | empty   | schema artifact, auto-loaded the first time a connection is built for a driver - the schema root (`resources/schema`: the loader uses `<root>/<dialect of the driver>`), a dialect directory (`resources/schema/mysql`) or a flat `.sql` file |
+| `dump_file`        | empty   | schema artifact, auto-loaded the first time a connection is built for a driver - a dialect directory (`resources/schema/mysql`) or a flat `.sql` file |
 | `initial_queries`  | empty   | SQL run immediately after connecting (after the driver defaults: the PostgreSQL search path, the SQLite WAL mode), before the schema loads |
 | `schema_source`    | empty   | directory holding the schema fixture classes, relative to the project root |
 | `schema_namespace` | empty   | namespace prefix for those classes |

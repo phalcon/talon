@@ -20,8 +20,6 @@ Each suite runs as its own subprocess, so per-suite extensions and environment v
 
 For `talon schema [drivers...]`, see [Generating the artifacts](/1.0/schema-fixtures#generating-the-artifacts).
 
-The commands share one settings object, `Talon::settings()`. Its root is the project root, where talon looks for `talon.php` and the `phpunit*.xml` files.
-
 ## Suite discovery
 
 With zero configuration, suites are discovered from `phpunit*.xml` files in the project root and in `resources/`. `phpunit.xml.dist` becomes the `unit` suite (the default), and `phpunit.mysql.xml` becomes the `mysql` suite. An unmapped name stops the run with exit code 1 and the message of `Exceptions\UnknownSuite`, which lists the mapped suites.
@@ -52,8 +50,6 @@ Per-suite keys:
 | `php`    | No       | Extra PHP ini flags, merged over the global `php`     |
 | `env`    | No       | Extra environment variables, merged over global `env` |
 | `args`   | No       | Default PHPUnit arguments for the suite               |
-
-`talon schema` also reads the global `env` of `talon.php`, for the `schema_*` settings. A value there wins over the environment, the same as for `talon run`.
 
 ## Forwarding arguments to PHPUnit
 
