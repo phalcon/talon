@@ -29,7 +29,7 @@ final class CompaniesTest extends AbstractRestTestCase
 
 ## The base URL
 
-A relative URL is sent to the base URL. The base URL comes from the [`TALON_REST_URL` environment variable](/1.0/environment-variables#rest), read by `Settings::fromEnv()` into the `rest_url` setting (`Settings::get('rest_url')`). With `Settings::fromArray()`, give the `rest_url` key: Talon has no other default base URL, so a request to a relative URL with no base URL throws `Exceptions\InvalidConfiguration`. A request to an absolute URL does not use the base URL. It is resolved through Talon's shared `Settings`, so it is the same for every test in a run. To point one test somewhere else, call `useRestBaseUrl()`:
+A relative URL is sent to the base URL. The base URL comes from the [`TALON_REST_URL` environment variable](/1.0/environment-variables#rest), read by `Settings::fromEnv()` into the `rest_url` setting (`Settings::get('rest_url')`). It is resolved through Talon's shared `Settings`, so it is the same for every test in a run. To point one test somewhere else, call `useRestBaseUrl()`:
 
 ```php
 protected function setUp(): void
@@ -80,7 +80,7 @@ Three protected methods are the seams for a subclass:
 
 | Method | Purpose |
 |--------|---------|
-| `restBaseUrl(): string` | the base URL: the `useRestBaseUrl()` value, else `rest_url`; it throws `Exceptions\InvalidConfiguration` when neither is set |
+| `restBaseUrl(): string` | the base URL: the `useRestBaseUrl()` value, else `rest_url`, else `http://127.0.0.1:8080` |
 | `restBrowser(): AbstractBrowser` | the `HttpBrowser` that sends the requests, built once for each test |
 | `restHttpClient(): ?HttpClientInterface` | the transport; `null` (the default) lets `HttpBrowser` build a real client |
 
