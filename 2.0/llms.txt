@@ -1,0 +1,23 @@
+# 2.0
+
+## Pages
+
+- [Bootstrapping](https://talon.phalcon.io/2.0/bootstrapping/index.md) — Boot Talon from the PHPUnit bootstrap file, attach setup hooks to its stages, and use the Talon facade.
+- [Browser Tests](https://talon.phalcon.io/2.0/browser-tests/index.md) — AbstractBrowserTestCase: drive your application in-process across several requests, with cookies and the session kept.
+- [Changelog](https://talon.phalcon.io/2.0/changelog/index.md) — The changes of each release of Phalcon Talon 2.0.
+- [The Command-Line Runner](https://talon.phalcon.io/2.0/command-line-runner/index.md) — Run PHPUnit once for each mapped suite with vendor/bin/talon, map the suites, and forward arguments to PHPUnit.
+- [Configuration](https://talon.phalcon.io/2.0/configuration/index.md) — The Settings object: build it from an array or the environment, override it for a set of tests, and read the DSN, the service options and the directories.
+- [Database Tests](https://talon.phalcon.io/2.0/database-tests/index.md) — AbstractDatabaseTestCase: one cached connection for the active driver, row assertions, and the schema loaded on the first connection.
+- [Engine Classes](https://talon.phalcon.io/2.0/engine-classes/index.md) — The plain classes under the traits: usable anywhere, not just inside a TestCase.
+- [Environment Variables](https://talon.phalcon.io/2.0/environment-variables/index.md) — Each environment variable that Talon reads, with its default and its use.
+- [Exceptions](https://talon.phalcon.io/2.0/exceptions/index.md) — The exceptions of Talon, one base type to catch them all, and when each one is thrown.
+- [Functional Tests](https://talon.phalcon.io/2.0/functional-tests/index.md) — AbstractFunctionalTestCase: dispatch a URL through your configured application and assert the dispatcher and the response.
+- [Installation](https://talon.phalcon.io/2.0/installation/index.md) — What Talon needs, how to install it, and how it finds the Phalcon provider at run time.
+- [Introduction](https://talon.phalcon.io/2.0/introduction/index.md) — Talon, the Phalcon test harness: what it gives a project, and how its parts fit together.
+- [Mocking a Resultset](https://talon.phalcon.io/2.0/mocking-a-resultset/index.md) — ResultSetTrait: a mocked Phalcon resultset with no database, for code that consumes resultsets.
+- [REST Tests](https://talon.phalcon.io/2.0/rest-tests/index.md) — AbstractRestTestCase: send HTTP requests to a REST/JSON API and assert the status, the headers and the JSON body.
+- [Schema Fixtures](https://talon.phalcon.io/2.0/schema-fixtures/index.md) — Declare the DDL of each table once for each dialect, generate the SQL artifacts, load them, and rebuild one table.
+- [Service Tests](https://talon.phalcon.io/2.0/service-tests/index.md) — AbstractServicesTestCase: Redis and Memcached helpers that skip the test when the backend is unreachable.
+- [Traits](https://talon.phalcon.io/2.0/traits/index.md) — The eleven traits of Talon, the core public API: what each one provides, and how to use them without the base classes.
+- [Unit Tests](https://talon.phalcon.io/2.0/unit-tests/index.md) — AbstractUnitTestCase: reflection and file system helpers, extension checks, and mocks with or without the constructor.
+- [Upgrade](https://talon.phalcon.io/2.0/upgrade/index.md) — The steps to upgrade from an earlier version of Talon.
